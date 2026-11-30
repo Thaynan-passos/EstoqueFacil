@@ -86,7 +86,7 @@ EstoqueFacil/
 - Docker Engine ou Docker Desktop com Docker Compose
  #### Execução local
 - Java 21+
-- MySQL 8.0+
+- PostgreSQL 17+
 - Maven 3.6+
 
 ### 1. Clonar e Configurar
@@ -100,20 +100,43 @@ cd EstoqueFacil
 
 ### Execução com Docker
 
-O PostgreSQL é iniciado pelo Docker Compose. O Hibernate cria e atualiza as tabelas no primeiro início.
+O PostgreSQL é iniciado pelo Docker Compose. O Hibernate cria ou atualiza as tabelas no primeiro início.
 
 ### Execução Local
-Execute o script SQL para criar o banco:
-```bash
-mysql -u root -p < sql/EstoqueFacil.sql
+
+Crie um banco PostgreSQL vazio e informe as credenciais no arquivo `.env`.
+
+Exemplo de configuração do banco:
+
+```properties
+DB_HOST=localhost
+DB_NAME=estoquefacil
+DB_USER=postgres
+DB_PASSWORD=sua-senha
 ```
+
+Neste momento, o esquema é gerenciado pelo Hibernate por meio da propriedade
+`spring.jpa.hibernate.ddl-auto=update`. Mantenha o banco externo e o volume
+PostgreSQL disponíveis antes de iniciar a aplicação.
 
 ### 3. Configurar Variáveis de Ambiente
 
-Copie o modelo para `.env` na raiz do projeto e adicione os valores às variáveis
+Copie o modelo para `.env` na raiz do projeto e preencha todas as variáveis necessárias.
+
+Linux/macOS:
+
 ```bash
 cp .env.example .env
 ```
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+As variáveis devem incluir conexão PostgreSQL, SMTP, dados do gerente inicial,
+setores iniciais e, opcionalmente, configuração do cluster multi-master.
 
 ### 4. Compilar a aplicação (Somente Execução Local)
 
@@ -267,10 +290,15 @@ GET  /relatorios               - Gerar relatórios
 
 ## 🛡️ Segurança
 
-- Spring Security desabilitado (conforme configuração)
+- Spring Security habilitado
+- Login por CPF e senha
+- Autorização por perfis GERENTE, ALMOXARIFADO e FINANCEIRO
+- Proteção CSRF ativa em formulários e requisições modificadoras
+- Senha de usuários armazenada com BCrypt
+- Token de recuperação de senha armazenado apenas como hash SHA-256
+- Endpoints internos do cluster protegidos por segredo compartilhado
 - Validação de entrada em todas as camadas
-- Senha com hash (SHA/bcrypt)
-- Senhas de email em variáveis de ambiente
+- Credenciais de banco e e-mail configuradas por variáveis de ambiente
 - Validação de CPF/CNPJ
 
 ---

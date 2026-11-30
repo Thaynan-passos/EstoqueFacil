@@ -7,6 +7,7 @@ import com.EstoqueFacil.EstoqueFacil.repository.SetorRepository; // Ou SetorServ
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -51,9 +52,16 @@ public class SetorCadastrado {
     @Value("${setor.financeiro.endereco.cep}") private String finCep;
     @Value("${setor.financeiro.endereco.bairro}") private String finBairro;
 
+    @Value("${cluster.seed-enabled:true}")
+    private boolean seedEnabled;
+
     @Bean
+    @Order(10)
     CommandLineRunner initSetores(SetorRepository setorRepository) {
         return args -> {
+            if (!seedEnabled) {
+                return;
+            }
 
             // Inicializa a Gerência
             criarSetorSeNaoExistir(setorRepository, gerenciaNome, gerenciaCapacidade, gerenciaTipo,

@@ -8,6 +8,7 @@ import com.EstoqueFacil.EstoqueFacil.service.FuncionarioService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -53,11 +54,18 @@ public class GerenteCadastrado {
     @Value("${gerente.inicial.telefone.tipo}")
     private String tipoTelefone;
 
+    @Value("${cluster.seed-enabled:true}")
+    private boolean seedEnabled;
+
     @Bean
+    @Order(10)
     CommandLineRunner init(FuncionarioService funcionarioService,
                            PasswordEncoder passwordEncoder) {
 
         return args -> {
+            if (!seedEnabled) {
+                return;
+            }
 
             boolean existeGerente = funcionarioService.buscarTodosFuncionarios()
                     .stream()

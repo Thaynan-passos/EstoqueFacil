@@ -1,12 +1,17 @@
 package com.EstoqueFacil.EstoqueFacil.utils;
 
+import com.EstoqueFacil.EstoqueFacil.cluster.ClusterProperties;
+import com.EstoqueFacil.EstoqueFacil.cluster.ClusterSyncAuthFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import com.EstoqueFacil.EstoqueFacil.service.AuthService;
 
@@ -14,18 +19,32 @@ import com.EstoqueFacil.EstoqueFacil.service.AuthService;
 public class SecurityConfig {
 
     private final AuthService authService;
+    private final ClusterProperties clusterProperties;
 
-    public SecurityConfig(AuthService authService) {
+    public SecurityConfig(AuthService authService, ClusterProperties clusterProperties) {
         this.authService = authService;
+        this.clusterProperties = clusterProperties;
     }
 
+    @Bean
+    @Order(1)
+    public SecurityFilterChain clusterSyncSecurityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .securityMatcher("/internal/sync/**")
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .addFilterBefore(new ClusterSyncAuthFilter(clusterProperties), UsernamePasswordAuthenticationFilter.class)
+                .authorizeHttpRequests(auth -> auth.anyRequest().hasRole("CLUSTER_PEER"));
+        return http.build();
+    }
 
     @Bean
+    @Order(2)
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .userDetailsService(authService)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/recuperar-senha", "/recuperar-senha/**", "/error", "/css/**", "/js/**", "/images/**", "/static/**", "/favicon.ico").permitAll()
+                        .requestMatchers("/", "/login", "/recuperar-senha", "/recuperar-senha/**", "/error", "/actuator/health", "/css/**", "/js/**", "/images/**", "/static/**", "/favicon.ico").permitAll()
                         // GERENTE
                         .requestMatchers("/dashboard-gerente/**").hasRole("GERENTE")
                         .requestMatchers("/relatorio-financeiro/**").hasRole("GERENTE")
@@ -37,7 +56,7 @@ public class SecurityConfig {
                         .requestMatchers("/analise-gerente/**").hasRole("GERENTE")
                         .requestMatchers("/requisicao/aprovar/**").hasRole("GERENTE")
                         .requestMatchers("/requisicao/rejeitar/**").hasRole("GERENTE")
-                        .requestMatchers("/funcionario/**", "/fornecedor/**", "/setor/**", "/endereco/**", "/api/telefone/**").hasRole("GERENTE")
+                        .requestMatchers("/funcionario/**", "/fornecedor/**", "/setor/**", "/endereco/**", "/api/telefone/**", "/api/cluster/**").hasRole("GERENTE")
 
                         // ALMOXARIFE
                         .requestMatchers("/dashboard-almoxarife/**").hasRole("ALMOXARIFADO")

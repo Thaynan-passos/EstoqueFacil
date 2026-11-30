@@ -51,7 +51,7 @@
 
     const tbody = document.getElementById("tbody-requisicoes");
 
-    tbody.innerHTML = "";
+    tbody.replaceChildren();
 
     requisicoes.forEach(req => {
 
@@ -61,21 +61,32 @@
         if (req.status === "APROVADO") statusClass = "status-aprovado";
         if (req.status === "NEGADO") statusClass = "status-desaprovado";
 
-
         const produtoNome = req.produtos?.[0]?.produto?.nome || "N/A";
         const quantidade = req.produtos?.[0]?.quantidadeSolicitada || 0;
 
-        const row = `
-    <tr>
-        <td>REQ-${req.idRequisicao}</td>
-        <td>${produtoNome}</td>
-        <td>${req.dataRequisicao}</td>
-        <td>${quantidade}</td>
-        <td><span class="${statusClass}">${req.status}</span></td>
-    </tr>
-`;
+        const tr = document.createElement("tr");
 
-        tbody.innerHTML += row;});
+        const tdId = document.createElement("td");
+        tdId.textContent = `REQ-${req.idRequisicao ?? ""}`;
+
+        const tdProduto = document.createElement("td");
+        tdProduto.textContent = produtoNome;
+
+        const tdData = document.createElement("td");
+        tdData.textContent = req.dataRequisicao ?? "";
+
+        const tdQuantidade = document.createElement("td");
+        tdQuantidade.textContent = quantidade;
+
+        const tdStatus = document.createElement("td");
+        const spanStatus = document.createElement("span");
+        spanStatus.className = statusClass;
+        spanStatus.textContent = req.status ?? "";
+        tdStatus.appendChild(spanStatus);
+
+        tr.append(tdId, tdProduto, tdData, tdQuantidade, tdStatus);
+        tbody.appendChild(tr);
+    });
 });
 </script>
 </body>

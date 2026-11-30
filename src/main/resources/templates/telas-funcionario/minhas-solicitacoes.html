@@ -82,7 +82,7 @@
     function renderTabela(lista) {
 
         const tbody = document.getElementById("tbody-solicitacoes");
-        tbody.innerHTML = "";
+        tbody.replaceChildren();
 
         lista.forEach(req => {
 
@@ -99,17 +99,26 @@
                 ? new Date(req.dataRequisicao).toLocaleDateString("pt-BR")
                 : "";
 
-            const row = `
-            <tr>
-                <td>${req.idRequisicao}</td>
-                <td>${produto}</td>
-                <td>${quantidade}</td>
-                <td>${data}</td>
-                <td class="${statusClass}">${req.status}</td>
-            </tr>
-        `;
+            const tr = document.createElement("tr");
 
-            tbody.innerHTML += row;
+            const tdId = document.createElement("td");
+            tdId.textContent = req.idRequisicao ?? "";
+
+            const tdProduto = document.createElement("td");
+            tdProduto.textContent = produto;
+
+            const tdQuantidade = document.createElement("td");
+            tdQuantidade.textContent = quantidade;
+
+            const tdData = document.createElement("td");
+            tdData.textContent = data;
+
+            const tdStatus = document.createElement("td");
+            tdStatus.className = statusClass;
+            tdStatus.textContent = req.status ?? "";
+
+            tr.append(tdId, tdProduto, tdQuantidade, tdData, tdStatus);
+            tbody.appendChild(tr);
         });
     }
 

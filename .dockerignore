@@ -4,3 +4,5 @@ out
 .git
 .gitignore
 *.iml
+.env
+.env.properties

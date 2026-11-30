@@ -4,6 +4,8 @@
 #Vai ignorar o ..env
 .env
 .env.properties
+certs/*.crt
+certs/*.pem
 
 #Vai ignorar a pasta Target
 /target/

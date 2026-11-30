@@ -1,5 +1,6 @@
 package com.EstoqueFacil.EstoqueFacil.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import org.hibernate.validator.constraints.br.CPF;
@@ -31,6 +32,7 @@ public class Funcionario {
 
     @Column(name = "senha_hash", nullable = false)
     @NotBlank(message = "A senha não pode ser vazia.")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senhaHash;
 
     @Enumerated(EnumType.STRING)

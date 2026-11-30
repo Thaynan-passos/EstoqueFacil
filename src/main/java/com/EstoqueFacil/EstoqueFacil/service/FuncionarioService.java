@@ -1,14 +1,24 @@
 package com.EstoqueFacil.EstoqueFacil.service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.util.Base64;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.EstoqueFacil.EstoqueFacil.model.Funcionario;
+import com.EstoqueFacil.EstoqueFacil.model.PasswordResetToken;
 import com.EstoqueFacil.EstoqueFacil.repository.FuncionarioRepository;
+import com.EstoqueFacil.EstoqueFacil.repository.PasswordResetTokenRepository;
 
 import exceptions.CampoPreenchimento;
 import exceptions.ErroDePreenchimentoInvalidoException;
@@ -17,14 +27,23 @@ import jakarta.transaction.Transactional;
 @Service
 public class FuncionarioService {
 
+    private static final int RESET_TOKEN_BYTE_LENGTH = 32;
+    private static final int RESET_TOKEN_EXPIRATION_MINUTES = 15;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
     private final FuncionarioRepository funcionarioRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    public record SolicitacaoRedefinicaoSenha(String email, String nome, String token, int expiracaoMinutos) {
+    }
 
-    public FuncionarioService(FuncionarioRepository funcionarioRepository) {
+    public FuncionarioService(FuncionarioRepository funcionarioRepository,
+                              PasswordResetTokenRepository passwordResetTokenRepository) {
         this.funcionarioRepository = funcionarioRepository;
+        this.passwordResetTokenRepository = passwordResetTokenRepository;
     }
 
     public void nomeValidar(String nome) {
@@ -95,28 +114,96 @@ public class FuncionarioService {
 
         funcionarioAtualizado.setNome(dadosAtualizados.getNome());
         funcionarioAtualizado.setEmail(dadosAtualizados.getEmail());
-        funcionarioAtualizado.setSenhaHash(dadosAtualizados.getSenhaHash());
+        if (dadosAtualizados.getSenhaHash() != null && !dadosAtualizados.getSenhaHash().isBlank()) {
+            senhaValidar(dadosAtualizados.getSenhaHash());
+            funcionarioAtualizado.setSenhaHash(passwordEncoder.encode(dadosAtualizados.getSenhaHash()));
+        }
 
         return funcionarioRepository.save(funcionarioAtualizado);
     }
-    public Funcionario redefinirSenha( String email, String novaSenha, String confirmarSenha) {
 
-        Funcionario funcionario = funcionarioRepository.findByEmail(email)
-                .orElseThrow(() -> new NoSuchElementException("email não conferem"));
-
-        if (!funcionario.getEmail().equalsIgnoreCase(email)) {
-            throw new NoSuchElementException("Os emails não conferem");
+    /**
+     * Gera um token aleatório de uso único para redefinição de senha, armazenando apenas seu hash SHA-256.
+     */
+    @Transactional
+    public Optional<SolicitacaoRedefinicaoSenha> solicitarRedefinicaoSenha(String email) {
+        if (email == null || email.isBlank()) {
+            return Optional.empty();
         }
 
-        if (!novaSenha.equals(confirmarSenha)) {
-            throw new ErroDePreenchimentoInvalidoException("As senhas não conferem");
+        Optional<Funcionario> funcionarioOpt = funcionarioRepository.findByEmail(email.trim());
+        if (funcionarioOpt.isEmpty() || !funcionarioOpt.get().isAtivo()) {
+            return Optional.empty();
+        }
+
+        Funcionario funcionario = funcionarioOpt.get();
+        passwordResetTokenRepository.deleteByFuncionario(funcionario);
+        passwordResetTokenRepository.flush();
+
+        byte[] tokenBytes = new byte[RESET_TOKEN_BYTE_LENGTH];
+        SECURE_RANDOM.nextBytes(tokenBytes);
+        String tokenPuro = Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes);
+
+        PasswordResetToken resetToken = new PasswordResetToken(
+                gerarHashSha256(tokenPuro),
+                funcionario,
+                LocalDateTime.now().plusMinutes(RESET_TOKEN_EXPIRATION_MINUTES)
+        );
+        passwordResetTokenRepository.save(resetToken);
+
+        return Optional.of(new SolicitacaoRedefinicaoSenha(
+                funcionario.getEmail(),
+                funcionario.getNome(),
+                tokenPuro,
+                RESET_TOKEN_EXPIRATION_MINUTES
+        ));
+    }
+
+    /**
+     * Valida o token de verificação e conclui a troca de senha, invalidando o token após o uso.
+     */
+    @Transactional
+    public Funcionario confirmarRedefinicaoSenha(String token, String novaSenha, String confirmarSenha) {
+        if (token == null || token.isBlank()) {
+            throw new ErroDePreenchimentoInvalidoException("Código de verificação inválido ou expirado.");
+        }
+
+        if (novaSenha == null || !novaSenha.equals(confirmarSenha)) {
+            throw new ErroDePreenchimentoInvalidoException("As senhas não conferem.");
         }
 
         senhaValidar(novaSenha);
 
-        funcionario.setSenhaHash(passwordEncoder.encode(novaSenha));
+        String tokenHash = gerarHashSha256(token.trim());
+        PasswordResetToken resetToken = passwordResetTokenRepository.findByTokenHash(tokenHash)
+                .orElseThrow(() -> new ErroDePreenchimentoInvalidoException("Código de verificação inválido ou expirado."));
 
-        return funcionarioRepository.save(funcionario);
+        if (resetToken.isUsed() || resetToken.isExpired()) {
+            throw new ErroDePreenchimentoInvalidoException("Código de verificação inválido ou expirado.");
+        }
+
+        Funcionario funcionario = resetToken.getFuncionario();
+        if (!funcionario.isAtivo()) {
+            throw new ErroDePreenchimentoInvalidoException("Funcionário desativado. Contate o administrador.");
+        }
+
+        funcionario.setSenhaHash(passwordEncoder.encode(novaSenha));
+        funcionarioRepository.save(funcionario);
+
+        resetToken.setUsed(true);
+        passwordResetTokenRepository.save(resetToken);
+
+        return funcionario;
+    }
+
+    private String gerarHashSha256(String valor) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(valor.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("Algoritmo SHA-256 indisponível.", e);
+        }
     }
 
     @Transactional

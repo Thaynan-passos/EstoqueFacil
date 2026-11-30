@@ -2,8 +2,8 @@ package com.EstoqueFacil.EstoqueFacil.utils;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -23,36 +23,43 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable)
                 .userDetailsService(authService)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/setup", "/recuperar-senha", "/css/**", "/js/**", "/images/**", "/static/**", "/favicon.ico").permitAll()
+                        .requestMatchers("/", "/login", "/recuperar-senha", "/recuperar-senha/**", "/error", "/css/**", "/js/**", "/images/**", "/static/**", "/favicon.ico").permitAll()
                         // GERENTE
                         .requestMatchers("/dashboard-gerente/**").hasRole("GERENTE")
                         .requestMatchers("/relatorio-financeiro/**").hasRole("GERENTE")
+                        .requestMatchers("/relatorio/**").hasRole("GERENTE")
                         .requestMatchers("/cadastro/**").hasRole("GERENTE")
+                        .requestMatchers("/cadastro-funcionario/**").hasRole("GERENTE")
+                        .requestMatchers("/cadastrar-fornecedor/**").hasRole("GERENTE")
+                        .requestMatchers("/desativar-funcionario/**").hasRole("GERENTE")
                         .requestMatchers("/analise-gerente/**").hasRole("GERENTE")
                         .requestMatchers("/requisicao/aprovar/**").hasRole("GERENTE")
                         .requestMatchers("/requisicao/rejeitar/**").hasRole("GERENTE")
+                        .requestMatchers("/funcionario/**", "/fornecedor/**", "/setor/**", "/endereco/**", "/api/telefone/**").hasRole("GERENTE")
 
                         // ALMOXARIFE
                         .requestMatchers("/dashboard-almoxarife/**").hasRole("ALMOXARIFADO")
                         .requestMatchers("/controle-estoque/**").hasRole("ALMOXARIFADO")
                         .requestMatchers("/cadastrar-produto/**").hasRole("ALMOXARIFADO")
+                        .requestMatchers("/produto/**", "/api/produto/**").hasRole("ALMOXARIFADO")
                         .requestMatchers("/entrada-materiais/**").hasRole("ALMOXARIFADO")
+                        .requestMatchers("/entrada/**").hasRole("ALMOXARIFADO")
                         .requestMatchers("/inventario/**").hasRole("ALMOXARIFADO")
                         .requestMatchers("/saidas-materiais/**").hasRole("ALMOXARIFADO")
+                        .requestMatchers("/lote/**", "/movimentar/**").hasRole("ALMOXARIFADO")
 
                         // FUNCIONÁRIO
                         .requestMatchers("/dashboard-funcionario/**").hasRole("FINANCEIRO")
-                        .requestMatchers("/requisicao/**").hasRole("FINANCEIRO")
+                        .requestMatchers("/requisicoes/**").hasRole("FINANCEIRO")
+                        .requestMatchers(HttpMethod.POST, "/requisicao").hasRole("FINANCEIRO")
+                        .requestMatchers(HttpMethod.GET, "/requisicao/minhas", "/requisicao/historico").hasRole("FINANCEIRO")
                         .requestMatchers("/historico-requisicoes/**").hasRole("FINANCEIRO")
-                        .requestMatchers("/requisicao/historico/**").hasRole("FINANCEIRO")
                         .requestMatchers("/minhas-solicitacoes/**").hasRole("FINANCEIRO")
 
-
-                        // PÚBLICAS
-                        .requestMatchers("/", "/login", "/setup", "/css/**", "/js/**", "/images/**", "/static/**", "/favicon.ico").permitAll()
+                        // Demais endpoints administrativos de /requisicao (consulta por ID/data, edição e exclusão)
+                        .requestMatchers("/requisicao/**").hasRole("GERENTE")
 
                         .anyRequest().authenticated()
                 )

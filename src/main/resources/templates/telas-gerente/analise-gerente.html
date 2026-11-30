@@ -88,17 +88,17 @@
                 <span class="status-pendente">Pendente</span>
             </td>
             <td>
-                <a th:href="@{'/requisicao/aprovar/' + ${req.idRequisicao}}"
-                   class="btn-acao btn-aprovar">
-                    Aprovar
-                </a>
-                <br>
-                <br>
+                <form th:action="@{'/requisicao/aprovar/' + ${req.idRequisicao}}" method="post" style="margin-bottom: 8px;">
+                    <button type="submit" class="btn-acao btn-aprovar">
+                        Aprovar
+                    </button>
+                </form>
 
-                <a th:href="@{'/requisicao/rejeitar/' + ${req.idRequisicao}}"
-                   class="btn-acao btn-rejeitar">
-                    Rejeitar
-                </a>
+                <form th:action="@{'/requisicao/rejeitar/' + ${req.idRequisicao}}" method="post">
+                    <button type="submit" class="btn-acao btn-rejeitar">
+                        Rejeitar
+                    </button>
+                </form>
             </td>
         </tr>
         </tbody>

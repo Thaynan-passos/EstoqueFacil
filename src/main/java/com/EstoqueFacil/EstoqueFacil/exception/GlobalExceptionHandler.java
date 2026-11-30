@@ -5,6 +5,8 @@ import exceptions.ErroDePreenchimentoInvalidoException;
 import exceptions.TelefoneInvalidoException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -12,6 +14,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.net.URI;
 
 /**
  * Handler global de exceptions para controllers baseados em Thymeleaf (retorno de views).
@@ -29,6 +33,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  */
 @ControllerAdvice(annotations = Controller.class)
 public class GlobalExceptionHandler {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     /**
      * Exceptions de validação de negócio (senha inválida, telefone inválido,
@@ -97,13 +103,39 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RuntimeException.class)
     public String handleGenericException(RuntimeException ex, HttpServletRequest request,
                                          RedirectAttributes redirectAttributes, Model model) {
-        ex.printStackTrace(); // mantém o log no console para debug
+        LOGGER.error("Erro inesperado no processamento da requisição.", ex);
         redirectAttributes.addFlashAttribute("erro", "Ocorreu um erro inesperado. Tente novamente.");
         return "redirect:" + getReferer(request);
     }
 
     private String getReferer(HttpServletRequest request) {
         String referer = request.getHeader("Referer");
-        return (referer != null && !referer.isBlank()) ? referer : "/";
+        if (referer == null || referer.isBlank()) {
+            return "/";
+        }
+
+        try {
+            URI uri = URI.create(referer.trim());
+            if (uri.isAbsolute()) {
+                boolean sameScheme = request.getScheme().equalsIgnoreCase(uri.getScheme());
+                boolean sameHost = request.getServerName().equalsIgnoreCase(uri.getHost());
+                int uriPort = uri.getPort() != -1
+                        ? uri.getPort()
+                        : ("https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80);
+
+                if (!sameScheme || !sameHost || uriPort != request.getServerPort()) {
+                    return "/";
+                }
+            }
+
+            String path = uri.getRawPath();
+            if (path == null || !path.startsWith("/") || path.startsWith("//")) {
+                return "/";
+            }
+
+            return uri.getRawQuery() != null ? path + "?" + uri.getRawQuery() : path;
+        } catch (IllegalArgumentException ex) {
+            return "/";
+        }
     }
 }

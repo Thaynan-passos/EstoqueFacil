@@ -2,6 +2,8 @@
 <html lang="pt" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}"/>
     <title>Nova Requisição - Estoque Fácil</title>
     <link rel="stylesheet" href="/static/css/requisicoes.css" th:href="@{/css/requisicoes.css}"/>
 </head>
@@ -135,10 +137,17 @@
             ]
         };
 
+        const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+        const headers = { "Content-Type": "application/json" };
+        if (csrfToken && csrfHeader) {
+            headers[csrfHeader] = csrfToken;
+        }
+
         const response = await fetch("/requisicao", {
             method: "POST",
             credentials: "same-origin",
-            headers: { "Content-Type": "application/json" },
+            headers,
             body: JSON.stringify(requisicao)
         });
 

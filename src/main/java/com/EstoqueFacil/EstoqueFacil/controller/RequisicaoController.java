@@ -36,26 +36,15 @@ public class RequisicaoController {
 
 
         if (authentication == null) {
-
-            System.out.println("Authentication NULL");
-
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
                     .body("Usuário não autenticado.");
         }
 
-
         String cpf = authentication.getName();
-
-        System.out.println("CPF autenticado: " + cpf);
-
 
         Funcionario funcionario =
                 funcionarioService.buscarPorCpf(cpf);
-
-
-        System.out.println("Funcionário: " + funcionario.getNome());
-
 
         requisicaoService.cadastrarRequisicao(requisicao, funcionario);
 

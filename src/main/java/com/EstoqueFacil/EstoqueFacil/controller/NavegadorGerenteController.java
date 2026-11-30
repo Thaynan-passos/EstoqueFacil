@@ -133,7 +133,7 @@ public class NavegadorGerenteController {
         return "telas-gerente/analise-gerente";
     }
 
-    @GetMapping("/requisicao/aprovar/{id}")
+    @PostMapping("/requisicao/aprovar/{id}")
     public String aprovarRequisicao(@PathVariable int id) {
         if (!authUtil.isLogado()) return "redirect:/login";
         if (!authUtil.hasRole("ROLE_GERENTE")) return "redirect:/dashboard-gerente";
@@ -141,7 +141,7 @@ public class NavegadorGerenteController {
         return "redirect:/analise-gerente";
     }
 
-    @GetMapping("/requisicao/rejeitar/{id}")
+    @PostMapping("/requisicao/rejeitar/{id}")
     public String rejeitarRequisicao(@PathVariable int id) {
         if (!authUtil.isLogado()) return "redirect:/login";
         if (!authUtil.hasRole("ROLE_GERENTE")) return "redirect:/dashboard-gerente";
@@ -165,6 +165,8 @@ public class NavegadorGerenteController {
 
     @PostMapping("/desativar-funcionario/{id}")
     public String alterarStatus(@PathVariable Integer id){
+        if (!authUtil.isLogado()) return "redirect:/login";
+        if (!authUtil.hasRole("ROLE_GERENTE")) return "redirect:/login";
 
         if (id == 1) {
             throw new RuntimeException("O gerente administrador não pode ser desativado.");

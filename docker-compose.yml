@@ -20,6 +20,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    image: estoquefacil-app:latest
 
     container_name: estoquefacil-app
     restart: unless-stopped
@@ -33,6 +34,8 @@ services:
 
     env_file:
       - .env
+    environment:
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
     volumes:
       - ./.env:/app/.env.properties:ro
 volumes:

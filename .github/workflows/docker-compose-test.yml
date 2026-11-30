@@ -64,6 +64,9 @@ jobs:
       SETOR_FIN_BAIRRO: BairroF
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Create .env for compose
         run: |
           cat <<EOF > .env
@@ -72,9 +75,6 @@ jobs:
           DB_USER=estoquefacil
           DB_PASSWORD=secret
           EOF
-          
-      - name: Checkout repository
-        uses: actions/checkout@v4
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3

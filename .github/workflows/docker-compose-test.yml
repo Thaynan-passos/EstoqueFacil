@@ -1,0 +1,86 @@
+name: Docker Build (Compose)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker-build:
+    name: Build Docker (Compose)
+    runs-on: ubuntu-latest
+    env:
+      DB_HOST: db
+      DB_NAME: estoquefacil
+      DB_USER: estoquefacil
+      DB_PASSWORD: secret
+      GERENTE_NOME: JohnDoe
+      GERENTE_CPF: 12345678900
+      GERENTE_EMAIL: john@example.com
+      GERENTE_SENHA: password
+      GERENTE_RUA: RuaX
+      GERENTE_NUMERO: "123"
+      GERENTE_CIDADE: CidadeX
+      GERENTE_ESTADO: EstadoX
+      GERENTE_CEP: "00000-000"
+      GERENTE_BAIRRO: BairroX
+      GERENTE_TEL: "999999999"
+      GERENTE_TEL_TIPO: mobile
+      SETOR_GERENCIA_NOME: Gerencia
+      SETOR_GERENCIA_CAPACIDADE: "10"
+      SETOR_GERENCIA_TIPO: tipo
+      SETOR_GERENCIA_RUA: RuaG
+      SETOR_GERENCIA_NUMERO: "1"
+      SETOR_GERENCIA_CIDADE: CidadeG
+      SETOR_GERENCIA_ESTADO: EstadoG
+      SETOR_GERENCIA_CEP: "11111-111"
+      SETOR_GERENCIA_BAIRRO: BairroG
+      SETOR_ALMOX_NOME: Almoxarifado
+      SETOR_ALMOX_CAPACIDADE: "20"
+      SETOR_ALMOX_TIPO: tipo
+      SETOR_ALMOX_RUA: RuaA
+      SETOR_ALMOX_NUMERO: "2"
+      SETOR_ALMOX_CIDADE: CidadeA
+      SETOR_ALMOX_ESTADO: EstadoA
+      SETOR_ALMOX_CEP: "22222-222"
+      SETOR_ALMOX_BAIRRO: BairroA
+      SETOR_FIN_NOME: Financeiro
+      SETOR_FIN_CAPACIDADE: "30"
+      SETOR_FIN_TIPO: tipo
+      SETOR_FIN_RUA: RuaF
+      SETOR_FIN_NUMERO: "3"
+      SETOR_FIN_CIDADE: CidadeF
+      SETOR_FIN_ESTADO: EstadoF
+      SETOR_FIN_CEP: "33333-333"
+      SETOR_FIN_BAIRRO: BairroF
+
+    steps:
+      - name: Create .env for compose
+        run: |
+          cat <<EOF > .env
+          DB_HOST=db
+          DB_NAME=estoquefacil
+          DB_USER=estoquefacil
+          DB_PASSWORD=secret
+          EOF
+          
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Validate Compose configuration
+        run: docker compose config -q
+
+      - name: Build Docker images
+        run: docker compose build

@@ -135,8 +135,20 @@ Windows PowerShell:
 Copy-Item .env.example .env
 ```
 
-As variáveis devem incluir conexão PostgreSQL, SMTP, dados do gerente inicial,
-setores iniciais e, opcionalmente, configuração do cluster multi-master.
+As variáveis incluem conexão PostgreSQL, SMTP e, opcionalmente, configuração do cluster multi-master.
+Não é mais necessário informar dados de gerente ou setores no arquivo `.env`.
+
+### 3.1. Criar o Gerente Inicial e os Setores
+
+Após iniciar o banco de dados (ou subir os containers com `docker compose up --build -d`), execute o script interativo na raiz do projeto:
+
+```powershell
+.\criar-gerente.ps1
+```
+
+O script solicita os dados do gerente no terminal (com máscara de senha), valida CPF/e-mail/senha forte com as regras do sistema e grava a senha com hash BCrypt.
+
+Em seguida, faça login em `http://localhost:8080/login` com o gerente criado e acesse **Gerenciar Setores** (`/gerenciar-setores`) no menu lateral para cadastrar setores manualmente ou gerar os setores padrão (Gerência, Almoxarifado e Financeiro) com um clique.
 
 ### 4. Compilar a aplicação (Somente Execução Local)
 

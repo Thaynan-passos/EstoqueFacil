@@ -1,5 +1,6 @@
 package com.EstoqueFacil.EstoqueFacil.cluster;
 
+import com.EstoqueFacil.EstoqueFacil.service.SetorService;
 import jakarta.servlet.Filter;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assumptions;
@@ -71,6 +72,9 @@ class ClusterSyncIntegrationTest {
     @Autowired
     private ClusterEventRepository node1Repo;
 
+    @Autowired
+    private SetorService setorService;
+
     @DynamicPropertySource
     static void configureNode1Properties(DynamicPropertyRegistry registry) throws Exception {
         ensureBackendAndDatabasesReady();
@@ -125,12 +129,14 @@ class ClusterSyncIntegrationTest {
     @Test
     @Order(1)
     void deveParticionarIdsECapturarSeedInicialNoNo1() {
+        setorService.criarSetoresPadrao(null);
+
         Integer setoresNode1 = node1Jdbc.queryForObject("SELECT COUNT(*) FROM public.setor", Integer.class);
         assertEquals(3, setoresNode1);
 
         Integer eventosSeedNode1 = node1Jdbc.queryForObject("SELECT COUNT(*) FROM public.sync_event", Integer.class);
         assertNotNull(eventosSeedNode1);
-        assertTrue(eventosSeedNode1 >= 4, "Deve capturar gerente e setores iniciais no outbox.");
+        assertTrue(eventosSeedNode1 >= 3, "Deve capturar os setores padrão criados no nó 1 no outbox.");
 
         pullFromTo(node1Repo, node2Repo);
         pullFromTo(node1Repo, node3Repo);

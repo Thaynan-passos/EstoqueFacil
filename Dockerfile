@@ -45,8 +45,13 @@ RUN set -e; \
     if [ "$encontrou" -eq 1 ]; then update-ca-certificates; fi; \
     rm -rf /tmp/certs
 
+RUN groupadd --system appgroup && useradd --system --gid appgroup appuser
+
 COPY --from=builder /app/target/*.jar app.jar
+RUN chown appuser:appgroup /app/app.jar
+
+USER appuser
 
 EXPOSE 8080
 
-ENTRYPOINT ["java","-jar","app.jar"]
+ENTRYPOINT ["sh", "-c", "exec java ${JAVA_OPTS:--XX:MaxRAMPercentage=75.0} -Dserver.port=${PORT:-8080} -jar /app/app.jar"]

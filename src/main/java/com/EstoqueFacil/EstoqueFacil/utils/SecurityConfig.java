@@ -2,6 +2,7 @@ package com.EstoqueFacil.EstoqueFacil.utils;
 
 import com.EstoqueFacil.EstoqueFacil.cluster.ClusterProperties;
 import com.EstoqueFacil.EstoqueFacil.cluster.ClusterSyncAuthFilter;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -28,6 +29,7 @@ public class SecurityConfig {
 
     @Bean
     @Order(1)
+    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
     public SecurityFilterChain clusterSyncSecurityFilterChain(HttpSecurity http) throws Exception {
         http
                 .securityMatcher("/internal/sync/**")
@@ -40,6 +42,7 @@ public class SecurityConfig {
 
     @Bean
     @Order(2)
+    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .userDetailsService(authService)
@@ -52,6 +55,7 @@ public class SecurityConfig {
                         .requestMatchers("/cadastro/**").hasRole("GERENTE")
                         .requestMatchers("/cadastro-funcionario/**").hasRole("GERENTE")
                         .requestMatchers("/cadastrar-fornecedor/**").hasRole("GERENTE")
+                        .requestMatchers("/gerenciar-setores/**").hasRole("GERENTE")
                         .requestMatchers("/desativar-funcionario/**").hasRole("GERENTE")
                         .requestMatchers("/analise-gerente/**").hasRole("GERENTE")
                         .requestMatchers("/requisicao/aprovar/**").hasRole("GERENTE")

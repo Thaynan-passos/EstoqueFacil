@@ -84,6 +84,10 @@ detect_compose_file() {
     printf '%s' "$COMPOSE_FILE"
     return 0
   fi
+  if [[ -f "docker-compose.aws-cluster.yml" ]] && docker compose -f docker-compose.aws-cluster.yml ps --status running --services 2>/dev/null | grep -qx "$SERVICE_APP"; then
+    printf '%s' "docker-compose.aws-cluster.yml"
+    return 0
+  fi
   if [[ -f "docker-compose.aws.yml" ]] && docker compose -f docker-compose.aws.yml ps --status running --services 2>/dev/null | grep -qx "$SERVICE_APP"; then
     printf '%s' "docker-compose.aws.yml"
     return 0

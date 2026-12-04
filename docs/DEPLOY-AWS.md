@@ -1,6 +1,8 @@
 # Deploy na AWS — EstoqueFacil
 
-Este guia apresenta os dois caminhos recomendados para publicar o **EstoqueFacil** na AWS usando os arquivos já preparados neste repositório.
+Este guia apresenta os dois caminhos recomendados para publicar o **EstoqueFacil** na AWS em instância única usando os arquivos já preparados neste repositório.
+
+> **Precisa de alta disponibilidade com 3 instâncias EC2 (tolerância a queda de até 2 instâncias)?** Consulte o guia dedicado em [DEPLOY-AWS-CLUSTER.md](./DEPLOY-AWS-CLUSTER.md) com o arquivo `docker-compose.aws-cluster.yml`.
 
 ```mermaid
 flowchart LR

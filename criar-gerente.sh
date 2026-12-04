@@ -154,7 +154,7 @@ if [[ "$USAR_DOCKER" == "true" ]]; then
     -e "MANAGER_STATE=$ESTADO" \
     -e "MANAGER_ALLOW_MULTIPLE=$PERMITIR_MULTIPLOS" \
     "$SERVICE_APP" \
-    java -jar /app/app.jar \
+    java -Xmx256m -jar /app/app.jar \
     --spring.main.web-application-type=none \
     --spring.docker.compose.enabled=false \
     --cluster.enabled=false \
@@ -186,7 +186,7 @@ else
   trap cleanup EXIT
 
   if [[ -n "$JAR_PATH" ]]; then
-    java -jar "$JAR_PATH" \
+    java -Xmx256m -jar "$JAR_PATH" \
       --spring.main.web-application-type=none \
       --spring.docker.compose.enabled=false \
       --cluster.enabled=false \

@@ -48,9 +48,13 @@ Crie 3 instâncias em **EC2 → Launch instance** com as configurações abaixo:
 
 | Instância | Subnet / Availability Zone | `CLUSTER_NODE_ID` | `CLUSTER_SEED_ENABLED` |
 | :--- | :--- | :---: | :---: |
-| `estoquefacil-no-1` | Subnet pública ou privada na **AZ-a** (ex.: `us-east-1a`) | `1` | `true` |
-| `estoquefacil-no-2` | Subnet pública ou privada na **AZ-b** (ex.: `us-east-1b`) | `2` | `false` |
-| `estoquefacil-no-3` | Subnet pública ou privada na **AZ-c** (ex.: `us-east-1c`) | `3` | `false` |
+| `estoquefacil-no-1` | Subnet na **AZ-a** (ex.: `us-east-1a`) | `1` | `true` |
+| `estoquefacil-no-2` | Subnet na **AZ-b** (ex.: `us-east-1b`) | `2` | `false` |
+| `estoquefacil-no-3` | Subnet na **AZ-c** (ex.: `us-east-1c`) | `3` | `false` |
+
+> **Atenção sobre Subnet Pública vs. Privada:**
+> - **Caminho mais econômico (recomendado para orçamento reduzido):** coloque as 3 EC2 em **subnets públicas** (com IP público apenas para saída de `apt-get`, `git clone` e Docker Hub) e mantenha o **`sg-estoquefacil-cluster` fechado para `0.0.0.0/0`** na porta `8080` (aceitando tráfego somente do ALB e do próprio cluster).
+> - **Subnet privada:** use apenas se a VPC tiver um **NAT Gateway** (~USD 32/mês + tráfego) ou **VPC Endpoints** configurados; sem isso, as instâncias não conseguirão baixar pacotes nem imagens Docker.
 
 - **SO:** Ubuntu Server 24.04 LTS.
 - **Tipo de instância:**
@@ -88,6 +92,14 @@ sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ```
 
+### Verificar sincronização de relógio (AWS Time Sync / NTP)
+Como a resolução de conflitos (*Last-Write-Wins*) utiliza o timestamp de gravação (`occurred_at`), confirme que o relógio está sincronizado nas 3 EC2 (o Ubuntu na AWS já usa o **AWS Time Sync Service** `169.254.169.123` via `chrony`):
+
+```bash
+timedatectl status
+# Garanta que "System clock synchronized: yes" esteja ativo
+```
+
 Clone o repositório nas 3 instâncias:
 
 ```bash
@@ -107,6 +119,8 @@ openssl rand -hex 32
 ```
 
 Use também a mesma senha forte em `DB_PASSWORD` nas 3 instâncias. Substitua os IPs privados de exemplo pelos IPs reais da sua VPC.
+
+> **Dica para produção (Route 53 Private Hosted Zone):** Parar e iniciar (`Stop`/`Start`) uma EC2 mantém o IP privado, mas **destruir (`Terminate`) e recriar** gera um IP novo e exige editar o `.env` das outras duas máquinas. Para evitar isso, crie uma **Private Hosted Zone** no Route 53 (ex.: `estoque.internal`) com registros A `no1.estoque.internal`, `no2.estoque.internal` e `no3.estoque.internal` e use esses nomes em `CLUSTER_PEERS`.
 
 ### EC2 #1 (`10.0.1.11`)
 ```env
@@ -186,6 +200,8 @@ docker compose -f docker-compose.aws-cluster.yml up --build -d
 docker compose -f docker-compose.aws-cluster.yml ps
 ```
 
+> **Dica de performance (evitar compilar 3 vezes):** Rodar `--build` nas 3 EC2 compila o projeto Java/Maven em cada máquina (mais lento em `t3.micro`). Para deploys frequentes em produção, faça o build uma única vez e publique a imagem no **Amazon ECR** (como no [DEPLOY-AWS.md](./DEPLOY-AWS.md#2-enviar-a-imagem-docker-para-o-amazon-ecr)); nas EC2, basta apontar `image:` para o ECR e executar `docker compose -f docker-compose.aws-cluster.yml pull && docker compose -f docker-compose.aws-cluster.yml up -d`.
+
 Verifique o health check local em cada EC2:
 
 ```bash
@@ -204,6 +220,8 @@ Execute **somente na EC2 #1**:
 chmod +x criar-gerente.sh
 ./criar-gerente.sh --compose-file docker-compose.aws-cluster.yml
 ```
+
+> **Nota sobre memória em `t3.micro`:** O script abre temporariamente uma segunda JVM CLI (`-Xmx256m`) dentro do container enquanto a aplicação e o PostgreSQL estão ativos. Em instâncias `t3.micro` (1 GB RAM), certifique-se de ter criado o swap de 2 GB no Passo 3 antes de executá-lo.
 
 Em ~3 segundos, o gerente criado na EC2 #1 será replicado automaticamente para as EC2 #2 e #3. Em seguida, faça login pelo endereço do ALB e crie os setores em **Gerenciar Setores** (`/gerenciar-setores`).
 
@@ -263,7 +281,8 @@ Assim, o endpoint de replicação só pode ser acessado diretamente entre as EC2
 
 ## Passo 9: Backups e Auditoria
 
-- **Snapshots de EBS:** configure um plano diário no **AWS Backup** para os volumes EBS das 3 EC2.
+- **Snapshots de EBS:** configure um plano diário no **AWS Backup** para os volumes EBS das 3 EC2. Em caso de destruição total de uma EC2, restaurar o volume EBS (ou subir uma nova EC2 vazia para puxar o histórico de `sync_event` dos nós sobreviventes) recupera o nó rapidamente.
+- **Monitoramento de disco (`sync_event`):** a tabela `public.sync_event` funciona como *outbox* acumulativa (*append-only*, sem expurgo automático) para garantir replicação transitiva e reconstrução de nós. Monitore periodicamente o uso de disco (`df -h` ou alarme no CloudWatch) e expanda o volume EBS se necessário.
 - **Dump lógico para S3 (opcional):**
   ```bash
   docker compose -f docker-compose.aws-cluster.yml exec -T db \

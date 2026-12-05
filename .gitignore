@@ -35,3 +35,5 @@ replay_pid*
 /.vscode/
 /out/artifacts/EstoqueFacil_jar/.env.properties
 *.mvn-debug.text
+.act.secrets
+.act.vars

@@ -83,6 +83,8 @@ class ClusterSyncIntegrationTest {
         registry.add("spring.datasource.username", () -> pgUser);
         registry.add("spring.datasource.password", () -> pgPassword);
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "create");
+        registry.add("spring.jpa.hibernate.naming.physical-strategy",
+                () -> "org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy");
         registry.add("cluster.enabled", () -> "true");
         registry.add("cluster.node-id", () -> "1");
         registry.add("cluster.total-nodes", () -> "3");
@@ -247,17 +249,17 @@ class ClusterSyncIntegrationTest {
                 passado
         );
 
-        SyncApplyResult resultadoLww = node1Repo.applyIncomingEvent(eventoAntigo);
-        assertEquals(SyncApplyResult.CONFLICT_IGNORED_LWW, resultadoLww);
-        assertEquals("Nome Mais Recente", node1Jdbc.queryForObject(
-                "SELECT nome FROM public.produto WHERE id_produto = ?", String.class, produtoId
-        ));
-
         insertProduto(node2Jdbc, "Produto Conflito A", "789999999999");
         insertProduto(node3Jdbc, "Produto Conflito B", "789999999999");
 
         pullFromTo(node2Repo, node1Repo);
         pullFromTo(node3Repo, node1Repo);
+
+        SyncApplyResult resultadoLww = node1Repo.applyIncomingEvent(eventoAntigo);
+        assertEquals(SyncApplyResult.CONFLICT_IGNORED_LWW, resultadoLww);
+        assertEquals("Nome Mais Recente", node1Jdbc.queryForObject(
+                "SELECT nome FROM public.produto WHERE id_produto = ?", String.class, produtoId
+        ));
 
         assertTrue(node1Repo.countConflicts() >= 2, "Conflitos LWW e de unicidade devem ser auditados.");
 
@@ -436,6 +438,8 @@ class ClusterSyncIntegrationTest {
         emf.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
         Properties jpaProps = new Properties();
         jpaProps.setProperty("hibernate.hbm2ddl.auto", "create");
+        jpaProps.setProperty("hibernate.physical_naming_strategy",
+                "org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy");
         emf.setJpaProperties(jpaProps);
         emf.afterPropertiesSet();
         emf.destroy();

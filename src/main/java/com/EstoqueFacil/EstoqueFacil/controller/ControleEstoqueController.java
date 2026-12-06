@@ -1,10 +1,7 @@
 package com.EstoqueFacil.EstoqueFacil.controller;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -12,7 +9,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import com.EstoqueFacil.EstoqueFacil.model.ClassificacaoProduto;
-import com.EstoqueFacil.EstoqueFacil.model.Lote;
 import com.EstoqueFacil.EstoqueFacil.model.Produto;
 import com.EstoqueFacil.EstoqueFacil.repository.LoteRepository;
 import com.EstoqueFacil.EstoqueFacil.repository.ProdutoRepository;
@@ -42,60 +38,18 @@ public class ControleEstoqueController {
         if (!authUtil.hasRole("ROLE_ALMOXARIFADO"))
             return "redirect:/dashboard-almoxarife";
 
-        List<Lote> lotes = loteRepository.findAll();
-
-        Map<Integer, NavegadorAlmoxarifeController.InventarioItem> mapa = new LinkedHashMap<>();
-
-        for (Lote lote : lotes){
-
-            if (lote == null || lote.getProduto() == null) {
-                continue;
-            }
-
-            Produto p = lote.getProduto();
-            Integer produtoId = p.getIdProduto();
-
-            if (produtoId == null) {
-                continue;
-            }
-
-            mapa.merge(
-
-                    produtoId,
-
-                    new NavegadorAlmoxarifeController.InventarioItem(p, lote.getQuantidade()),
-
-                    (existente,novo)->{
-
-                        existente.quantidadeTotal += novo.quantidadeTotal;
-
-                        return existente;
-
-                    });
-
-        }
-
-        List<Produto> produtos = produtoRepository.findAll();
-
-        for(Produto p : produtos){
-
-            if (p == null || p.getIdProduto() == null) {
-                continue;
-            }
-
-            mapa.putIfAbsent(
-
-                    p.getIdProduto(),
-
-                    new NavegadorAlmoxarifeController.InventarioItem(p,0));
-
-        }
+        List<NavegadorAlmoxarifeController.InventarioItem> inventario = loteRepository
+                .resumirEstoquePorProduto()
+                .stream()
+                .map(resumo -> new NavegadorAlmoxarifeController.InventarioItem(
+                        resumo.produto(), Math.toIntExact(resumo.quantidadeTotal())))
+                .toList();
 
         List<String> categorias = Arrays.stream(ClassificacaoProduto.values())
                 .map(Enum::name)
                 .toList();
 
-        model.addAttribute("inventario",new ArrayList<>(mapa.values()));
+        model.addAttribute("inventario", inventario);
         model.addAttribute("categorias",categorias);
 
         return "telas-almoxarife/controle-estoque";

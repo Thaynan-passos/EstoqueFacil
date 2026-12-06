@@ -1,11 +1,8 @@
 package com.EstoqueFacil.EstoqueFacil.controller;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.EstoqueFacil.EstoqueFacil.model.*;
@@ -179,37 +176,21 @@ public class NavegadorAlmoxarifeController {
         if (!authUtil.hasRole("ROLE_ALMOXARIFADO"))
             return "redirect:/dashboard-almoxarife";
 
-        // Agrupa os lotes por produto e soma quantidades
-        List<Lote> lotes = loteRepository.findAll();
-
-        Map<Integer, InventarioItem> mapaInventario = new LinkedHashMap<>();
-        for (Lote lote : lotes) {
-            Produto p = lote.getProduto();
-            mapaInventario.merge(
-                    p.getIdProduto(),
-                    new InventarioItem(p, lote.getQuantidade()),
-                    (existing, novo) -> {
-                        existing.quantidadeTotal += novo.quantidadeTotal;
-                        return existing;
-                    }
-            );
-        }
-
-        // Produtos sem nenhum lote também aparecem
-        List<Produto> todosProdutos = produtoRepository.findAll();
-        for (Produto p : todosProdutos) {
-            mapaInventario.putIfAbsent(p.getIdProduto(), new InventarioItem(p, 0));
-        }
+        List<InventarioItem> inventario = loteRepository.resumirEstoquePorProduto()
+            .stream()
+            .map(resumo -> new InventarioItem(
+                resumo.produto(), Math.toIntExact(resumo.quantidadeTotal())))
+            .toList();
 
         List<String> categorias = Arrays.stream(ClassificacaoProduto.values())
                 .map(Enum::name)
                 .collect(Collectors.toList());
 
-        int totalQuantidadeEstoque = mapaInventario.values().stream()
+        int totalQuantidadeEstoque = inventario.stream()
                 .mapToInt(InventarioItem::getQuantidadeTotal)
                 .sum();
 
-        model.addAttribute("inventario", new ArrayList<>(mapaInventario.values()));
+        model.addAttribute("inventario", inventario);
         model.addAttribute("categorias", categorias);
         model.addAttribute("totalQuantidadeEstoque", totalQuantidadeEstoque);
 

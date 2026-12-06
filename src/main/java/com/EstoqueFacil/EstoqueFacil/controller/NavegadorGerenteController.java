@@ -4,12 +4,12 @@ import com.EstoqueFacil.EstoqueFacil.model.Funcionario;
 import com.EstoqueFacil.EstoqueFacil.model.Relatorio;
 import com.EstoqueFacil.EstoqueFacil.model.Status;
 import com.EstoqueFacil.EstoqueFacil.repository.FuncionarioRepository;
-import com.EstoqueFacil.EstoqueFacil.service.ProdutoService;
+import com.EstoqueFacil.EstoqueFacil.repository.ProdutoRepository;
+import com.EstoqueFacil.EstoqueFacil.repository.RequisicaoRepository;
 import com.EstoqueFacil.EstoqueFacil.service.RelatorioService;
 import com.EstoqueFacil.EstoqueFacil.service.RequisicaoService;
 import com.EstoqueFacil.EstoqueFacil.utils.AuthUtil;
 import org.springframework.beans.factory.annotation.Autowired;
-import com.EstoqueFacil.EstoqueFacil.service.FuncionarioService;
 import com.EstoqueFacil.EstoqueFacil.repository.SetorRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -37,10 +37,10 @@ public class NavegadorGerenteController {
     private AuthUtil authUtil;
 
     @Autowired
-    private ProdutoService produtoService;
+    private ProdutoRepository produtoRepository;
 
     @Autowired
-    private FuncionarioService funcionarioService;
+    private RequisicaoRepository requisicaoRepository;
 
     @Autowired
     private SetorRepository setorRepository;
@@ -52,14 +52,11 @@ public class NavegadorGerenteController {
     public String dashboardGerente(Model model) {
         if (!authUtil.isLogado()) return "redirect:/login";
 
-        model.addAttribute("totalProdutos",
-                produtoService.buscarTodosProdutos().size());
+        model.addAttribute("totalProdutos", produtoRepository.count());
 
-        model.addAttribute("totalRequisicoes",
-                requisicaoService.buscarTodasRequisicoes().size());
+        model.addAttribute("totalRequisicoes", requisicaoRepository.count());
 
-        model.addAttribute("totalFuncionarios",
-                funcionarioService.buscarTodosFuncionarios().size());
+        model.addAttribute("totalFuncionarios", funcionarioRepository.count());
         model.addAttribute("estoqueBaixo", 0);
 
         model.addAttribute("atividades", java.util.List.of(

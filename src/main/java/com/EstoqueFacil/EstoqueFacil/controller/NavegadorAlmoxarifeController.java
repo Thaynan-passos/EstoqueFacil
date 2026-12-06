@@ -63,7 +63,7 @@ public class NavegadorAlmoxarifeController {
         if (!authUtil.isLogado())
             return "redirect:/login";
 
-        model.addAttribute("totalProdutos", produtoService.buscarTodosProdutos().size());
+        model.addAttribute("totalProdutos", produtoRepository.count());
 
         model.addAttribute("movimentacoes",
                 movimentacaoService.buscarTodasMovimentacoes());

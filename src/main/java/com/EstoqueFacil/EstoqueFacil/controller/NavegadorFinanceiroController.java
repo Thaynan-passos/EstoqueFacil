@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import com.EstoqueFacil.EstoqueFacil.model.Requisicao;
 import com.EstoqueFacil.EstoqueFacil.model.Status;
+import com.EstoqueFacil.EstoqueFacil.repository.LoteRepository;
 import com.EstoqueFacil.EstoqueFacil.repository.SetorRepository;
 import com.EstoqueFacil.EstoqueFacil.service.ProdutoService;
 import com.EstoqueFacil.EstoqueFacil.service.RequisicaoService;
@@ -25,7 +26,7 @@ public class NavegadorFinanceiroController {
     private AuthUtil authUtil;
 
     @Autowired
-    private com.EstoqueFacil.EstoqueFacil.service.LoteService loteService;
+    private LoteRepository loteRepository;
 
 
     @Autowired
@@ -52,7 +53,7 @@ public class NavegadorFinanceiroController {
         model.addAttribute("ultimas",
                 requisicaoService.buscarUltimas());
 
-        model.addAttribute("totalLotes", loteService.buscarTodosLotes().size());
+        model.addAttribute("totalLotes", loteRepository.count());
 
         return "telas-funcionario/dashboard-funcionario";
     }

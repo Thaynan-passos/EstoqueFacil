@@ -37,7 +37,7 @@ No console da AWS, abra **EC2 → Security Groups** e crie **2 Security Groups**
 - **Inbound rules:**
   - `Custom TCP (8080)` — origem: **`sg-estoquefacil-alb`** *(tráfego dos usuários via ALB)*
   - `Custom TCP (8080)` — origem: **`sg-estoquefacil-cluster`** *(auto-referência: sincronização P2P entre as 3 EC2 na rede privada)*
-  - `SSH (22)` — origem: **Meu IP** *(opcional; pode usar AWS Systems Manager Session Manager sem abrir a porta 22)*
+  - `SSH (22)` — origem: **Meu IP** *(se for conectar pelo navegador via **EC2 Instance Connect**, adicione também o bloco oficial da região, ex.: `18.206.107.24/29` em `us-east-1`; ou use AWS Systems Manager Session Manager sem abrir a porta 22)*
 - **Importante:** **não** exponha a porta `5432` (PostgreSQL) nem libere a porta `8080` para `0.0.0.0/0`.
 
 ---
@@ -118,7 +118,7 @@ Primeiro, gere uma chave secreta forte (execute uma vez em qualquer máquina) e 
 openssl rand -hex 32
 ```
 
-Use também a mesma senha forte em `DB_PASSWORD` nas 3 instâncias. Substitua os IPs privados de exemplo pelos IPs reais da sua VPC.
+Use também a mesma senha forte em `DB_PASSWORD` nas 3 instâncias. Substitua os IPs privados de exemplo pelos **IPs privados reais** da sua VPC (rode `hostname -I` em cada EC2 — normalmente começa com `172.31.x.x` ou `10.x.x.x`). **Nunca use o IP público em `CLUSTER_PEERS`**, pois a regra do Security Group só funciona na rede privada e o IP público muda ao fazer `Stop`/`Start`.
 
 > **Dica para produção (Route 53 Private Hosted Zone):** Parar e iniciar (`Stop`/`Start`) uma EC2 mantém o IP privado, mas **destruir (`Terminate`) e recriar** gera um IP novo e exige editar o `.env` das outras duas máquinas. Para evitar isso, crie uma **Private Hosted Zone** no Route 53 (ex.: `estoque.internal`) com registros A `no1.estoque.internal`, `no2.estoque.internal` e `no3.estoque.internal` e use esses nomes em `CLUSTER_PEERS`.
 
@@ -208,7 +208,16 @@ Verifique o health check local em cada EC2:
 curl -s http://127.0.0.1:8080/actuator/health
 ```
 
-Quando todas as 3 estiverem online, o retorno deve indicar `"status":"UP"` e `"mode":"MESH_HEALTHY"`.
+O retorno esperado é `{"groups":["liveness","readiness"],"status":"UP"}`.
+
+Para confirmar que a EC2 #1 consegue se comunicar com os outros 2 nós pela rede privada da VPC, execute na EC2 #1:
+
+```bash
+curl -s -H "X-Cluster-Token: <SEU_CLUSTER_SYNC_SECRET>" http://<IP_PRIVADO_NO_2>:8080/internal/sync/ping; echo ""
+curl -s -H "X-Cluster-Token: <SEU_CLUSTER_SYNC_SECRET>" http://<IP_PRIVADO_NO_3>:8080/internal/sync/ping; echo ""
+```
+
+Ambos devem responder `{"nodeId":2,"status":"OK","totalNodes":3}` e `{"nodeId":3,"status":"OK","totalNodes":3}`.
 
 ---
 
@@ -221,7 +230,7 @@ chmod +x criar-gerente.sh
 ./criar-gerente.sh --compose-file docker-compose.aws-cluster.yml
 ```
 
-> **Nota sobre memória em `t3.micro`:** O script abre temporariamente uma segunda JVM CLI (`-Xmx256m`) dentro do container enquanto a aplicação e o PostgreSQL estão ativos. Em instâncias `t3.micro` (1 GB RAM), certifique-se de ter criado o swap de 2 GB no Passo 3 antes de executá-lo.
+> **Nota sobre memória em `t3.micro` e finalização do comando:** O script abre temporariamente uma segunda JVM CLI (`-Xmx256m`) dentro do container enquanto a aplicação e o PostgreSQL estão ativos (em `t3.micro`, garanta que o swap de 2 GB do Passo 3 foi criado antes). Após exibir `Gerente inicial criado com sucesso!`, o processo pode permanecer aberto por causa da thread de agendamento do Spring — basta pressionar **`Ctrl + C`** para voltar ao prompt (o gerente já estará salvo e replicado).
 
 Em ~3 segundos, o gerente criado na EC2 #1 será replicado automaticamente para as EC2 #2 e #3. Em seguida, faça login pelo endereço do ALB e crie os setores em **Gerenciar Setores** (`/gerenciar-setores`).
 
@@ -241,19 +250,19 @@ Em **EC2 → Target Groups → Create target group**:
   - *Interval:* `15` segundos
   - *Success codes:* `200`
 - **Register targets:** adicione as 3 instâncias (`estoquefacil-no-1`, `estoquefacil-no-2`, `estoquefacil-no-3`) na porta `8080`.
-- **Ativar Sticky Sessions (OBRIGATÓRIO):**
-  - Após criar o Target Group, abra a aba **Attributes → Edit**.
-  - Marque **Stickiness** → tipo **Load balancer generated cookie** (`AWSALB`), duração sugerida: `1 hour` (ou `1 day`).
+- **Ativar Sticky Sessions / Perdurabilidade (OBRIGATÓRIO):**
+  - Após criar o Target Group, abra a aba **Attributes (Atributos) → Edit (Editar)**.
+  - Ative **Stickiness (Perdurabilidade)** → tipo **Load balancer generated cookie (Cookie gerado pelo load balancer)** (`AWSALB`), duração sugerida: `1 hour` (`1 hora`).
   - *Motivo:* a autenticação e proteção CSRF do Spring Security ficam na sessão HTTP do servidor. Sem *Sticky Sessions*, o usuário perde a sessão ao alternar entre nós.
 
 ### 7.2 Criar o Application Load Balancer
 Em **EC2 → Load Balancers → Create load balancer → Application Load Balancer**:
 - **Scheme:** `Internet-facing`
-- **Network mapping:** selecione a VPC e marque as **3 Availability Zones** (AZ-a, AZ-b, AZ-c).
-- **Security Group:** selecione `sg-estoquefacil-alb`.
+- **Network mapping:** selecione a VPC e marque exatamente as **3 Availability Zones** onde suas EC2 foram criadas (ex.: `us-east-1a`, `us-east-1b` e `us-east-1d`).
+- **Security Group:** remova o `default` e selecione `sg-estoquefacil-alb`.
 - **Listeners:**
   - **HTTPS :443** (recomendado com domínio próprio + certificado gratuito no **AWS Certificate Manager**) encaminhando para o Target Group criado, e **HTTP :80** redirecionando para `HTTPS :443`.
-  - *(Se ainda não tiver domínio próprio para testes, use **HTTP :80** encaminhando direto para o Target Group.)*
+  - *(Se ainda não tiver domínio próprio para testes, use **HTTP :80** encaminhando direto para o Target Group. Atenção: ao testar apenas em `HTTP :80`, navegadores como o **Brave** podem tentar forçar `HTTPS :443` automaticamente e causar `ERR_TIMED_OUT` — desative o upgrade automático para HTTPS ou acesse explicitamente `http://<DNS-DO-ALB>/login`.)*
 
 ### 7.3 Bloquear `/internal/sync/*` no ALB (Segurança)
 No listener principal do ALB (`HTTPS :443` ou `HTTP :80`), vá em **Manage rules → Add rule**:
@@ -275,7 +284,12 @@ Assim, o endpoint de replicação só pode ser acessado diretamente entre as EC2
    - Cadastre produtos, lotes ou movimentações normalmente — todas as alterações ficam salvas no PostgreSQL/EBS da EC2 #1.
    - `GET /actuator/health` na EC2 #1 continuará retornando `UP` (`"mode": "DEGRADED_STANDALONE"`).
 5. **Inicie (Start)** novamente `estoquefacil-no-2` e `estoquefacil-no-3`.
-6. Assim que subirem (~30–40 segundos), os dados gravados durante a queda serão replicados automaticamente para as 2 instâncias restauradas e o cluster voltará para `"MESH_HEALTHY"`.
+6. Assim que subirem (~30–40 segundos), os dados gravados durante a queda serão replicados automaticamente para as 2 instâncias restauradas e ambos os pares voltarão para `"online": true` em `GET /api/cluster/status`.
+7. **Conferência direta no PostgreSQL da `no-2` e `no-3` (opcional):**
+   ```bash
+   docker exec -it estoquefacil-db psql -U estoquefacil -d estoquefacil -c "SELECT id_funcionario, nome, cpf, email, cargo, ativo FROM funcionario ORDER BY id_funcionario;"
+   docker exec -it estoquefacil-db psql -U estoquefacil -d estoquefacil -c "SELECT * FROM sync_node_cursor;"
+   ```
 
 ---
 

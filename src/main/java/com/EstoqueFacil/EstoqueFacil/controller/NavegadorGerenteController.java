@@ -4,6 +4,7 @@ import com.EstoqueFacil.EstoqueFacil.model.Funcionario;
 import com.EstoqueFacil.EstoqueFacil.model.Relatorio;
 import com.EstoqueFacil.EstoqueFacil.model.Status;
 import com.EstoqueFacil.EstoqueFacil.repository.FuncionarioRepository;
+import com.EstoqueFacil.EstoqueFacil.repository.MovimentacaoRepository;
 import com.EstoqueFacil.EstoqueFacil.repository.ProdutoRepository;
 import com.EstoqueFacil.EstoqueFacil.repository.RequisicaoRepository;
 import com.EstoqueFacil.EstoqueFacil.service.RelatorioService;
@@ -53,6 +54,9 @@ public class NavegadorGerenteController {
     @Autowired
     private FuncionarioRepository funcionarioRepository;
 
+    @Autowired
+    private MovimentacaoRepository movimentacaoRepository;
+
     @GetMapping("/dashboard-gerente")
     public String dashboardGerente(Model model) {
         if (!authUtil.isLogado()) return "redirect:/login";
@@ -62,11 +66,29 @@ public class NavegadorGerenteController {
         model.addAttribute("totalRequisicoes", requisicaoRepository.count());
 
         model.addAttribute("totalFuncionarios", funcionarioRepository.count());
-        model.addAttribute("estoqueBaixo", 0);
+        model.addAttribute("estoqueBaixo",
+            produtoRepository.countProdutosComEstoqueBaixo(
+                com.EstoqueFacil.EstoqueFacil.service.ProdutoService.LIMITE_ESTOQUE_BAIXO));
 
-        model.addAttribute("atividades", java.util.List.of(
-                "Sistema iniciado",
-                "Dashboard carregado"));
+        List<Map.Entry<LocalDate, String>> atividadesRecentes = new ArrayList<>();
+        movimentacaoRepository.findTop5ByOrderByDataMovimentacaoDescIdMovimentacaoDesc().forEach(mov -> {
+            String tipo = mov.getTipo() == com.EstoqueFacil.EstoqueFacil.model.TipoMovimentacao.SAIDA
+                ? "Saída" : "Entrada";
+            String nomeProduto = mov.getProduto() != null ? mov.getProduto().getNome() : "Produto";
+            atividadesRecentes.add(new AbstractMap.SimpleEntry<>(mov.getDataMovimentacao(),
+                tipo + ": " + nomeProduto + " (" + mov.getQuantidade() + " un.)"));
+        });
+        requisicaoRepository.findTop5ByOrderByDataRequisicaoDescIdRequisicaoDesc().forEach(req -> {
+            String setor = req.getSetor() != null ? req.getSetor().getNomeSetor() : "Setor não informado";
+            atividadesRecentes.add(new AbstractMap.SimpleEntry<>(req.getDataRequisicao(),
+                "Requisição #" + req.getIdRequisicao() + " (" + req.getStatus() + ") - " + setor));
+        });
+        model.addAttribute("atividades", atividadesRecentes.stream()
+            .sorted(Map.Entry.<LocalDate, String>comparingByKey(
+                Comparator.nullsLast(Comparator.reverseOrder())))
+            .limit(5)
+            .map(atividade -> atividade.getValue())
+            .toList());
 
         return "telas-gerente/dashboard-gerente";
     }

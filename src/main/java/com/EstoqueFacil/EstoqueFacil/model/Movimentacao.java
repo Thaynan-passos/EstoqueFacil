@@ -42,6 +42,10 @@ public class Movimentacao {
     @Column(name = "quantidade", nullable = false)
     private int quantidade;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo")
+    private TipoMovimentacao tipo;
+
 
     public int  getIdMovimentacao() {
         return idMovimentacao;
@@ -103,5 +107,13 @@ public class Movimentacao {
 
     public void setFuncionarioAprovador(Funcionario funcionarioAprovador) {
         this.funcionarioAprovador = funcionarioAprovador;
+    }
+
+    public TipoMovimentacao getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(TipoMovimentacao tipo) {
+        this.tipo = tipo;
     }
 }

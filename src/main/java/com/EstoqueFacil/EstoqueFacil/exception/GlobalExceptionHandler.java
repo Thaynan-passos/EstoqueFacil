@@ -1,8 +1,5 @@
 package com.EstoqueFacil.EstoqueFacil.exception;
 
-import exceptions.CampoPreenchimento;
-import exceptions.ErroDePreenchimentoInvalidoException;
-import exceptions.TelefoneInvalidoException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;

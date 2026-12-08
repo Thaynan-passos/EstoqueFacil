@@ -1,7 +1,7 @@
 package com.EstoqueFacil.EstoqueFacil.service;
 
 
-import exceptions.CampoPreenchimento;
+import com.EstoqueFacil.EstoqueFacil.exception.CampoPreenchimento;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;

@@ -2,8 +2,8 @@ package com.EstoqueFacil.EstoqueFacil.service;
 
 import com.EstoqueFacil.EstoqueFacil.repository.TelefoneRepository;
 import com.EstoqueFacil.EstoqueFacil.model.Telefone;
-import exceptions.CampoPreenchimento;
-import exceptions.TelefoneInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.CampoPreenchimento;
+import com.EstoqueFacil.EstoqueFacil.exception.TelefoneInvalidoException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

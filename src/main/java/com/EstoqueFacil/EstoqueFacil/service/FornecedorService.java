@@ -2,8 +2,8 @@ package com.EstoqueFacil.EstoqueFacil.service;
 
 import com.EstoqueFacil.EstoqueFacil.model.Fornecedor;
 import com.EstoqueFacil.EstoqueFacil.repository.FornecedorRepository;
-import exceptions.CampoPreenchimento;
-import exceptions.ErroDePreenchimentoInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.CampoPreenchimento;
+import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
 import jakarta.transaction.Transactional;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;

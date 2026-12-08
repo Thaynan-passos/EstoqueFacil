@@ -10,8 +10,8 @@ import org.springframework.stereotype.Service;
 import com.EstoqueFacil.EstoqueFacil.model.Lote;
 import com.EstoqueFacil.EstoqueFacil.repository.LoteRepository;
 
-import exceptions.CampoPreenchimento;
-import exceptions.ErroDePreenchimentoInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.CampoPreenchimento;
+import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
 import jakarta.transaction.Transactional;
 
 @Service

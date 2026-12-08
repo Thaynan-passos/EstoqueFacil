@@ -4,7 +4,7 @@ import com.EstoqueFacil.EstoqueFacil.model.Endereco;
 import com.EstoqueFacil.EstoqueFacil.model.Setor;
 import com.EstoqueFacil.EstoqueFacil.model.TipoSetor;
 import com.EstoqueFacil.EstoqueFacil.repository.SetorRepository;
-import exceptions.ErroDePreenchimentoInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

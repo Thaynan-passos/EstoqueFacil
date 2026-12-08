@@ -4,7 +4,7 @@ import com.EstoqueFacil.EstoqueFacil.model.*;
 import com.EstoqueFacil.EstoqueFacil.repository.FuncionarioSetorRepository;
 import com.EstoqueFacil.EstoqueFacil.repository.ProdutoRepository;
 import com.EstoqueFacil.EstoqueFacil.repository.RequisicaoRepository;
-import exceptions.ErroDePreenchimentoInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;

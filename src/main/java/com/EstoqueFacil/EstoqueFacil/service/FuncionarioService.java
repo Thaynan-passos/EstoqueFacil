@@ -20,8 +20,8 @@ import com.EstoqueFacil.EstoqueFacil.model.PasswordResetToken;
 import com.EstoqueFacil.EstoqueFacil.repository.FuncionarioRepository;
 import com.EstoqueFacil.EstoqueFacil.repository.PasswordResetTokenRepository;
 
-import exceptions.CampoPreenchimento;
-import exceptions.ErroDePreenchimentoInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.CampoPreenchimento;
+import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
 import jakarta.transaction.Transactional;
 
 @Service

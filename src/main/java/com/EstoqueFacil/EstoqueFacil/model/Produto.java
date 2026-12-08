@@ -60,6 +60,15 @@ public class Produto {
     private List<RequisicaoProduto> requisicoes = new ArrayList<>();
 
 
+
+    public String getCodigoBarras() {
+        return codigoProduto;
+    }
+
+    public void setCodigoBarras(String codigoProduto) {
+        this.codigoProduto = codigoProduto;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

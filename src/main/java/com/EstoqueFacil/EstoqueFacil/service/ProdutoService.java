@@ -49,14 +49,14 @@ public class ProdutoService {
 
         Produto produtoAtualizado =  buscarProdutosPorNome(nome);
 
-        if(!produtoAtualizado.getCodigoProduto().equals(dadosAtualizados.getCodigoProduto()) && produtoRepository.existsByCodigoProduto(dadosAtualizados.getCodigoProduto())){
+        if(!produtoAtualizado.getCodigoBarras().equals(dadosAtualizados.getCodigoBarras()) && produtoRepository.existsByCodigoProduto(dadosAtualizados.getCodigoBarras())){
             throw new CampoPreenchimento("Esse código de barras já existe");
         }
 
         produtoAtualizado.setGarantia(dadosAtualizados.getGarantia());
         produtoAtualizado.setValorUnitario(dadosAtualizados.getValorUnitario());
         produtoAtualizado.setClassificacao(dadosAtualizados.getClassificacao());
-        produtoAtualizado.setCodigoProduto(dadosAtualizados.getCodigoProduto());
+        produtoAtualizado.setCodigoProduto(dadosAtualizados.getCodigoBarras());
 
         return produtoRepository.save(produtoAtualizado);
     }
@@ -72,7 +72,7 @@ public class ProdutoService {
     public void validarProduto(Produto produto){
         validarDataCadastro(produto.getDataCadastro());
 
-        if(produtoRepository.existsByCodigoProduto(produto.getCodigoProduto())){
+        if(produtoRepository.existsByCodigoProduto(produto.getCodigoBarras())){
             throw new ErroDePreenchimentoInvalidoException("Produto existente");
         }
     }

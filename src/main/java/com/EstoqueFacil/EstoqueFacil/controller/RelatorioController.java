@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,7 +19,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.EstoqueFacil.EstoqueFacil.model.Relatorio;
-import com.EstoqueFacil.EstoqueFacil.service.FuncionarioService;
 import com.EstoqueFacil.EstoqueFacil.service.RelatorioService;
 
 import jakarta.validation.Valid;
@@ -30,9 +30,6 @@ public class RelatorioController {
     @Autowired
     private RelatorioService relatorioService;
 
-    @Autowired
-    private FuncionarioService funcionarioService;
-
     @PostMapping
     public ResponseEntity<?> criarRelatorio(@Valid @RequestBody Relatorio relatorioModel) {
 
@@ -42,15 +39,27 @@ public class RelatorioController {
     }
 
     @GetMapping("/pdf")
-    public ResponseEntity<byte[]> gerarPdf() {
+    public ResponseEntity<byte[]> gerarPdf(
+            @RequestParam(required = false) LocalDate dataInicio,
+            @RequestParam(required = false) LocalDate dataFim) {
 
-        byte[] pdf = relatorioService.gerarPdf();
+        byte[] pdf = relatorioService.gerarPdf(dataInicio, dataFim);
+        return respostaPdf(pdf, "relatorio-financeiro.pdf");
+    }
 
+    @GetMapping("/pdf/{idRelatorio}")
+    public ResponseEntity<byte[]> gerarPdfRelatorio(@PathVariable int idRelatorio) {
+        Relatorio relatorio = relatorioService.buscarPorId(idRelatorio);
+        byte[] pdf = relatorioService.gerarPdf(relatorio);
+        return respostaPdf(pdf, "relatorio-" + idRelatorio + ".pdf");
+    }
+
+    private ResponseEntity<byte[]> respostaPdf(byte[] pdf, String nomeArquivo) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
         headers.setContentDisposition(
                 ContentDisposition.attachment()
-                        .filename("relatorio-financeiro.pdf")
+                        .filename(nomeArquivo)
                         .build());
 
         return ResponseEntity.ok()

@@ -46,4 +46,7 @@ public class Movimentacao {
     @Column(name = "quantidade", nullable = false)
     private int quantidade;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo")
+    private TipoMovimentacao tipo;
 }

@@ -3,6 +3,7 @@ package com.EstoqueFacil.EstoqueFacil.service;
 import com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado;
 import com.EstoqueFacil.EstoqueFacil.model.Funcionario;
 import com.EstoqueFacil.EstoqueFacil.model.Lote;
+import com.EstoqueFacil.EstoqueFacil.model.TipoMovimentacao;
 import com.EstoqueFacil.EstoqueFacil.repository.LoteRepository;
 import com.EstoqueFacil.EstoqueFacil.repository.MovimentacaoRepository;
 import com.EstoqueFacil.EstoqueFacil.utils.AuthUtil;
@@ -12,7 +13,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 public class MovimentacaoService {
@@ -61,6 +61,7 @@ public class MovimentacaoService {
         mov.setDataMovimentacao(LocalDate.now());
         mov.setDescricao(observacoes == null || observacoes.isEmpty() ? "Saída de material" : observacoes);
         mov.setStatus(com.EstoqueFacil.EstoqueFacil.model.Status.APROVADO);
+        mov.setTipo(TipoMovimentacao.SAIDA);
         mov.setProduto(lote.getProduto());
         mov.setQuantidade(quantidade);
         mov.setFuncionarioExecutor(getFuncionarioLogado());
@@ -95,7 +96,7 @@ public class MovimentacaoService {
         }
 
         Lote lote = loteRepository.findById(loteId)
-                .orElseThrow(() -> new NoSuchElementException("Lote não encontrado"));
+            .orElseThrow(() -> new ObjetoNaoEncontrado("Lote não encontrado"));
 
         if (quantidade == null || quantidade <= 0) {
             throw new IllegalArgumentException("Quantidade inválida");
@@ -107,6 +108,7 @@ public class MovimentacaoService {
         loteRepository.save(lote);
 
         movimentacao.setStatus(com.EstoqueFacil.EstoqueFacil.model.Status.APROVADO);
+        movimentacao.setTipo(TipoMovimentacao.ENTRADA);
         movimentacao.setDescricao(movimentacao.getDescricao() == null || movimentacao.getDescricao().isBlank() ? "Entrada de material" : movimentacao.getDescricao());
         movimentacao.setProduto(lote.getProduto());
         movimentacao.setQuantidade(quantidade);

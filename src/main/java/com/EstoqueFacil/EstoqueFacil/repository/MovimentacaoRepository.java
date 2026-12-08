@@ -18,6 +18,14 @@ public interface MovimentacaoRepository extends JpaRepositoryImplementation<Movi
     Movimentacao deleteById(int id);
     boolean existsById(int id);
    Optional<Movimentacao> findByDataMovimentacao(LocalDate dataMovimentacao);
+        List<Movimentacao> findTop5ByOrderByDataMovimentacaoDescIdMovimentacaoDesc();
+        List<Movimentacao> findAllByOrderByDataMovimentacaoDescIdMovimentacaoDesc();
+        List<Movimentacao> findByDataMovimentacaoBetweenOrderByDataMovimentacaoDescIdMovimentacaoDesc(
+            LocalDate dataInicio, LocalDate dataFim);
+        List<Movimentacao> findByDataMovimentacaoGreaterThanEqualOrderByDataMovimentacaoDescIdMovimentacaoDesc(
+            LocalDate dataInicio);
+        List<Movimentacao> findByDataMovimentacaoLessThanEqualOrderByDataMovimentacaoDescIdMovimentacaoDesc(
+            LocalDate dataFim);
 
 }
 

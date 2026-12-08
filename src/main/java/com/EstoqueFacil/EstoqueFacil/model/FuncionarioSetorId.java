@@ -32,7 +32,7 @@ public class FuncionarioSetorId implements Serializable {
         this.idSetor = idSetor;
         this.dataInicio = dataInicio;
     }
-    
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

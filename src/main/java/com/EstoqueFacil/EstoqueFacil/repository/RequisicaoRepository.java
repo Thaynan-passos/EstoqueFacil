@@ -18,6 +18,7 @@ public interface RequisicaoRepository extends JpaRepository<Requisicao, Integer>
   Optional<Requisicao> findByDataRequisicao(LocalDate dataRequisicao);
   long countByStatus(Status status);
   List<Requisicao> findTop5ByOrderByDataRequisicaoDesc();
+  List<Requisicao> findTop5ByOrderByDataRequisicaoDescIdRequisicaoDesc();
   List<Requisicao> findByStatus(Status status);
   List<Requisicao> findByStatusNot(Status status);
 

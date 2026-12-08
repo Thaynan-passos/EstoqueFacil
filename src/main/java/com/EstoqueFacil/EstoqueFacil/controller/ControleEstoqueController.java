@@ -36,7 +36,7 @@ public class ControleEstoqueController {
             return "redirect:/login";
 
         if (!authUtil.hasRole("ROLE_ALMOXARIFADO"))
-            return "redirect:/dashboard-almoxarife";
+            return authUtil.getDashboardRedirect();
 
         List<NavegadorAlmoxarifeController.InventarioItem> inventario = loteRepository
                 .resumirEstoquePorProduto()
@@ -64,7 +64,7 @@ public class ControleEstoqueController {
             return "redirect:/login";
 
         if (!authUtil.hasRole("ROLE_ALMOXARIFADO"))
-            return "redirect:/dashboard-almoxarife";
+            return authUtil.getDashboardRedirect();
 
         Produto produto = produtoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Produto não encontrado"));

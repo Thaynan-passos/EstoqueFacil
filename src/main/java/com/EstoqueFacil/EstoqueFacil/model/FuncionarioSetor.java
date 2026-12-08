@@ -26,5 +26,5 @@ public class FuncionarioSetor {
     @JoinColumn(name = "fk_id_setor")
     @NotNull
     private Setor setor;
-    
+
 }

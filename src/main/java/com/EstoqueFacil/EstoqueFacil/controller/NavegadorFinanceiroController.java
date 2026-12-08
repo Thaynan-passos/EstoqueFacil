@@ -65,7 +65,7 @@ public class NavegadorFinanceiroController {
             return "redirect:/login";
 
         if (!authUtil.hasRole("ROLE_FINANCEIRO"))
-            return "redirect:/dashboard-funcionario";
+            return authUtil.getDashboardRedirect();
 
         model.addAttribute("produtos", produtoService.buscarTodosProdutos());
         model.addAttribute("setores", setorRepository.findAll()); // ADICIONADO
@@ -80,7 +80,7 @@ public class NavegadorFinanceiroController {
             return "redirect:/login";
 
         if (!authUtil.hasRole("ROLE_FINANCEIRO"))
-            return "redirect:/dashboard-funcionario";
+            return authUtil.getDashboardRedirect();
 
         return "telas-funcionario/historico-requisicoes";
     }
@@ -92,7 +92,7 @@ public class NavegadorFinanceiroController {
             return "redirect:/login";
 
         if (!authUtil.hasRole("ROLE_FINANCEIRO"))
-            return "redirect:/dashboard-funcionario";
+            return authUtil.getDashboardRedirect();
 
         return "telas-funcionario/minhas-solicitacoes";
     }

@@ -40,7 +40,7 @@ public class CadastroSetorController {
     @GetMapping
     public String telaSetores(Model model) {
         if (!authUtil.isLogado()) return "redirect:/login";
-        if (!authUtil.hasRole("ROLE_GERENTE")) return "redirect:/dashboard-gerente";
+        if (!authUtil.hasRole("ROLE_GERENTE")) return authUtil.getDashboardRedirect();
 
         model.addAttribute("setores", setorService.buscarTodosSetores());
         model.addAttribute("tiposSetor", TipoSetor.values());
@@ -63,7 +63,7 @@ public class CadastroSetorController {
             RedirectAttributes redirectAttributes
     ) {
         if (!authUtil.isLogado()) return "redirect:/login";
-        if (!authUtil.hasRole("ROLE_GERENTE")) return "redirect:/dashboard-gerente";
+        if (!authUtil.hasRole("ROLE_GERENTE")) return authUtil.getDashboardRedirect();
 
         try {
             Endereco endereco = new Endereco();
@@ -94,7 +94,7 @@ public class CadastroSetorController {
     @PostMapping("/padrao")
     public String gerarSetoresPadrao(RedirectAttributes redirectAttributes) {
         if (!authUtil.isLogado()) return "redirect:/login";
-        if (!authUtil.hasRole("ROLE_GERENTE")) return "redirect:/dashboard-gerente";
+        if (!authUtil.hasRole("ROLE_GERENTE")) return authUtil.getDashboardRedirect();
 
         try {
             String cpfLogado = authUtil.getCpfLogado();
@@ -122,7 +122,7 @@ public class CadastroSetorController {
     @PostMapping("/deletar/{id}")
     public String deletarSetor(@PathVariable Integer id, RedirectAttributes redirectAttributes) {
         if (!authUtil.isLogado()) return "redirect:/login";
-        if (!authUtil.hasRole("ROLE_GERENTE")) return "redirect:/dashboard-gerente";
+        if (!authUtil.hasRole("ROLE_GERENTE")) return authUtil.getDashboardRedirect();
 
         try {
             setorService.deletarSetorPorId(id);

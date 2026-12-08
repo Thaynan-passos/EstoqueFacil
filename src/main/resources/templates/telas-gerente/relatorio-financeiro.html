@@ -52,12 +52,6 @@
 			<label for="dataFim">Período - Fim</label>
 			<input type="date" id="dataFim" name="dataFim" class="input-filtro" required>
 
-			<label for="valorTotalEntrada">Total de Entradas (R$)</label>
-			<input type="number" id="valorTotalEntrada" name="valorTotalEntrada" class="input-filtro" step="0.01" min="0" required>
-
-			<label for="valorTotalSaida">Total de Saídas (R$)</label>
-			<input type="number" id="valorTotalSaida" name="valorTotalSaida" class="input-filtro" step="0.01" min="0" required>
-
 			<div class="form-actions">
 				<button type="submit" class="btn-acao">Salvar Relatório</button>
 			</div>
@@ -82,17 +76,11 @@
 
 	</div>
 
-	<div class="button-row">
-		<a th:href="@{/relatorio/pdf}" class="btn-acao">
-			Baixar PDF
-		</a>
-	</div>
-
 	<div class="card" style="margin-bottom:18px">
 		<h3>Lançamentos</h3>
 		<table>
 			<thead>
-			<tr><th>Data</th><th>Descrição</th><th>Entradas (R$)</th><th>Saídas (R$)</th></tr>
+			<tr><th>Data</th><th>Descrição</th><th>Entradas (R$)</th><th>Saídas (R$)</th><th>PDF</th></tr>
 			</thead>
 			<tbody>
 
@@ -106,6 +94,8 @@
 				<td th:text="${r.valorTotalEntrada}"></td>
 
 				<td th:text="${r.valorTotalSaida}"></td>
+
+				<td><a class="btn-acao" th:href="@{/relatorio/pdf/{id}(id=${r.idRelatorio})}" th:attr="aria-label='Baixar PDF do relatório ' + ${r.descricao}">Baixar PDF</a></td>
 
 			</tr>
 			</tbody>
@@ -150,6 +140,7 @@
 
 		document.getElementById('totalSaidas').innerText =
 				'R$ ' + totalS.toFixed(2).replace('.', ',');
+
 	}
 
 	document.getElementById('periodoInicio').addEventListener('change', aplicarFiltro);

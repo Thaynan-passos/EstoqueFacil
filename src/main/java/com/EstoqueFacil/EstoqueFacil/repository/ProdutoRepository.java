@@ -24,5 +24,8 @@ public interface ProdutoRepository extends JpaRepository<Produto,Integer> {
     @Query("SELECT p FROM Produto p WHERE p.codigoProduto = :codigoBarras")
     Optional<Produto> findByCodigoBarras(@Param("codigoBarras") String codigoBarras);
     Produto deleteByCodigoProduto(String codigoProduto);
+
+    @Query("SELECT COUNT(p) FROM Produto p WHERE (SELECT COALESCE(SUM(l.quantidade), 0L) FROM Lote l WHERE l.produto = p) <= :limite")
+    long countProdutosComEstoqueBaixo(@Param("limite") long limite);
 }
 

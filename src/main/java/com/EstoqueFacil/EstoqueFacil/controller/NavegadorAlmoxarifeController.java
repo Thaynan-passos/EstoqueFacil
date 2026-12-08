@@ -76,7 +76,7 @@ public class NavegadorAlmoxarifeController {
             return "redirect:/login";
 
         if (!authUtil.hasRole("ROLE_ALMOXARIFADO"))
-            return "redirect:/dashboard-almoxarife";
+            return authUtil.getDashboardRedirect();
 
         model.addAttribute("fornecedores", fornecedorService.buscarTodosFornecedores());
         return "telas-almoxarife/cadastrar-produto";
@@ -100,7 +100,7 @@ public class NavegadorAlmoxarifeController {
             return "redirect:/login";
 
         if (!authUtil.hasRole("ROLE_ALMOXARIFADO"))
-            return "redirect:/dashboard-almoxarife";
+            return authUtil.getDashboardRedirect();
 
         model.addAttribute("lotes", loteRepository.findAll());
 
@@ -131,7 +131,7 @@ public class NavegadorAlmoxarifeController {
             return "redirect:/login";
 
         if (!authUtil.hasRole("ROLE_ALMOXARIFADO"))
-            return "redirect:/dashboard-almoxarife";
+            return authUtil.getDashboardRedirect();
         model.addAttribute("lotes", loteService.buscarTodosLotes());
 
         model.addAttribute(
@@ -174,7 +174,7 @@ public class NavegadorAlmoxarifeController {
             return "redirect:/login";
 
         if (!authUtil.hasRole("ROLE_ALMOXARIFADO"))
-            return "redirect:/dashboard-almoxarife";
+            return authUtil.getDashboardRedirect();
 
         List<InventarioItem> inventario = loteRepository.resumirEstoquePorProduto()
             .stream()

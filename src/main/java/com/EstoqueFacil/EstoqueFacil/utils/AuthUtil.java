@@ -39,4 +39,23 @@ public class AuthUtil {
         Authentication auth = getAuth();
         return (auth != null && isLogado()) ? auth.getName() : null;
     }
+
+    /**
+     * Retorna o redirect para o dashboard correspondente ao cargo real do usuário autenticado.
+     */
+    public String getDashboardRedirect() {
+        if (!isLogado()) {
+            return "redirect:/login";
+        }
+        if (hasRole("ROLE_GERENTE")) {
+            return "redirect:/dashboard-gerente";
+        }
+        if (hasRole("ROLE_ALMOXARIFADO")) {
+            return "redirect:/dashboard-almoxarife";
+        }
+        if (hasRole("ROLE_FINANCEIRO")) {
+            return "redirect:/dashboard-funcionario";
+        }
+        return "redirect:/login";
+    }
 }

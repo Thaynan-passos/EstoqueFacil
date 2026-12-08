@@ -75,7 +75,7 @@ public class NavegadorGerenteController {
     public String cadastroFuncionario(Model model) {
 
         if (!authUtil.isLogado()) return "redirect:/login";
-        if (!authUtil.hasRole("ROLE_GERENTE")) return "redirect:/dashboard-gerente";
+        if (!authUtil.hasRole("ROLE_GERENTE")) return authUtil.getDashboardRedirect();
 
         model.addAttribute("setores", setorRepository.findAll());
 
@@ -87,7 +87,7 @@ public class NavegadorGerenteController {
     public String relatorioFinanceiro(Model model) {
 
         if (!authUtil.isLogado()) return "redirect:/login";
-        if (!authUtil.hasRole("ROLE_GERENTE")) return "redirect:/dashboard-gerente";
+        if (!authUtil.hasRole("ROLE_GERENTE")) return authUtil.getDashboardRedirect();
 
         model.addAttribute("relatorios", relatorioService.buscarTodosRelatorios());
         return "telas-gerente/relatorio-financeiro";
@@ -98,7 +98,7 @@ public class NavegadorGerenteController {
                                  RedirectAttributes redirectAttributes) {
 
         if (!authUtil.isLogado()) return "redirect:/login";
-        if (!authUtil.hasRole("ROLE_GERENTE")) return "redirect:/dashboard-gerente";
+        if (!authUtil.hasRole("ROLE_GERENTE")) return authUtil.getDashboardRedirect();
 
         try {
             String cpfLogado = authUtil.getCpfLogado();
@@ -127,7 +127,7 @@ public class NavegadorGerenteController {
     public String analiseGerente(Model model) {
 
         if (!authUtil.isLogado()) return "redirect:/login";
-        if (!authUtil.hasRole("ROLE_GERENTE")) return "redirect:/dashboard-gerente";
+        if (!authUtil.hasRole("ROLE_GERENTE")) return authUtil.getDashboardRedirect();
 
         model.addAttribute("pendentes", requisicaoService.buscarPendentes());
         model.addAttribute("historico", requisicaoService.buscarHistorico());
@@ -138,7 +138,7 @@ public class NavegadorGerenteController {
     @PostMapping("/requisicao/aprovar/{id}")
     public String aprovarRequisicao(@PathVariable int id) {
         if (!authUtil.isLogado()) return "redirect:/login";
-        if (!authUtil.hasRole("ROLE_GERENTE")) return "redirect:/dashboard-gerente";
+        if (!authUtil.hasRole("ROLE_GERENTE")) return authUtil.getDashboardRedirect();
         requisicaoService.atualizarStatus(id, Status.APROVADO);
         return "redirect:/analise-gerente";
     }
@@ -146,7 +146,7 @@ public class NavegadorGerenteController {
     @PostMapping("/requisicao/rejeitar/{id}")
     public String rejeitarRequisicao(@PathVariable int id) {
         if (!authUtil.isLogado()) return "redirect:/login";
-        if (!authUtil.hasRole("ROLE_GERENTE")) return "redirect:/dashboard-gerente";
+        if (!authUtil.hasRole("ROLE_GERENTE")) return authUtil.getDashboardRedirect();
         requisicaoService.atualizarStatus(id, Status.NEGADO);
         return "redirect:/analise-gerente";
     }
@@ -158,7 +158,7 @@ public class NavegadorGerenteController {
             return "redirect:/login";
 
         if (!authUtil.hasRole("ROLE_GERENTE"))
-            return "redirect:/dashboard-gerente";
+            return authUtil.getDashboardRedirect();
 
         model.addAttribute("funcionarios", funcionarioRepository.findAll());
 
@@ -168,7 +168,7 @@ public class NavegadorGerenteController {
     @PostMapping("/desativar-funcionario/{id}")
     public String alterarStatus(@PathVariable Integer id){
         if (!authUtil.isLogado()) return "redirect:/login";
-        if (!authUtil.hasRole("ROLE_GERENTE")) return "redirect:/login";
+        if (!authUtil.hasRole("ROLE_GERENTE")) return authUtil.getDashboardRedirect();
 
         if (id == 1) {
             throw new RuntimeException("O gerente administrador não pode ser desativado.");

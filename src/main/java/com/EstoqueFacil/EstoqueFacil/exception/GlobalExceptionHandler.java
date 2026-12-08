@@ -14,6 +14,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.net.URI;
+import java.util.NoSuchElementException;
 
 /**
  * Handler global de exceptions para controllers baseados em Thymeleaf (retorno de views).
@@ -97,6 +98,12 @@ public class GlobalExceptionHandler {
     public static ResponseEntity<String> handleObjetoNaoEncontrado(ObjetoNaoEncontrado ex) {
         return ResponseEntity.badRequest().body(ex.getMessage());
     }
+
+    @ExceptionHandler(NoSuchElementException.class)
+    public static ResponseEntity<String> handleNoSuchElementExceptio(NoSuchElementException ex) {
+        return ResponseEntity.badRequest().body(ex.getMessage());
+    }
+
 
     @ExceptionHandler(ValorEquivocado.class)
     public static ResponseEntity<String> handleValorEquivocado(ValorEquivocado ex) {

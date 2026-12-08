@@ -1,16 +1,13 @@
 package com.EstoqueFacil.EstoqueFacil.service;
 
+import com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado;
 import com.EstoqueFacil.EstoqueFacil.model.Funcionario;
 import com.EstoqueFacil.EstoqueFacil.model.Lote;
-import com.EstoqueFacil.EstoqueFacil.model.Produto;
 import com.EstoqueFacil.EstoqueFacil.repository.LoteRepository;
 import com.EstoqueFacil.EstoqueFacil.repository.MovimentacaoRepository;
-import com.EstoqueFacil.EstoqueFacil.repository.ProdutoRepository;
-import com.EstoqueFacil.EstoqueFacil.service.FuncionarioService;
 import com.EstoqueFacil.EstoqueFacil.utils.AuthUtil;
-import exceptions.ErroDePreenchimentoInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
 import com.EstoqueFacil.EstoqueFacil.model.Movimentacao;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -43,7 +40,7 @@ public class MovimentacaoService {
                                String observacoes) {
 
         Lote lote = loteRepository.findById(loteId)
-                .orElseThrow(() -> new NoSuchElementException("Lote não encontrado"));
+                .orElseThrow(() -> new ObjetoNaoEncontrado("Lote não encontrado"));
 
         if (quantidade <= 0) {
             throw new  ErroDePreenchimentoInvalidoException("Quantidade inválida");
@@ -120,12 +117,12 @@ public class MovimentacaoService {
 
 
     public Movimentacao buscarPorId(Integer id){
-        return movimentacaoRepository.findById(id).orElseThrow(() -> new NoSuchElementException("Nenhum movimento foi encontrado"));
+        return movimentacaoRepository.findById(id).orElseThrow(() -> new ObjetoNaoEncontrado("Nenhum movimento foi encontrado"));
     }
 
     public Movimentacao buscarPorDataMovimentacao(LocalDate dataMovimentacao){
         validarDataMovimentacao(dataMovimentacao);
-        return  movimentacaoRepository.findByDataMovimentacao(dataMovimentacao).orElseThrow(() -> new NoSuchElementException("Nenhuma movimentação foi encontrada."));
+        return  movimentacaoRepository.findByDataMovimentacao(dataMovimentacao).orElseThrow(() -> new ObjetoNaoEncontrado("Nenhuma movimentação foi encontrada."));
     }
 
     public List<Movimentacao> buscarTodasMovimentacoes() {
@@ -159,7 +156,7 @@ public class MovimentacaoService {
 
     public Movimentacao deletarMovimentacaoPorId(int id){
         if(!movimentacaoRepository.existsById(id)) {
-            throw new NoSuchElementException("Não existe nenhuma movimentação com o id " + id);
+            throw new ObjetoNaoEncontrado("Não existe nenhuma movimentação com o id " + id);
         }
        return movimentacaoRepository.deleteById(id);
     }

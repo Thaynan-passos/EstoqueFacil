@@ -1,14 +1,14 @@
 package com.EstoqueFacil.EstoqueFacil.service;
 
 
+import com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado;
 import com.EstoqueFacil.EstoqueFacil.repository.EnderecoRepository;
 import com.EstoqueFacil.EstoqueFacil.model.Endereco;
-import exceptions.CampoPreenchimento;
-import exceptions.ErroDePreenchimentoInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.NoSuchElementException;
+
 
 @Service
 public class EnderecoService {
@@ -71,11 +71,11 @@ public class EnderecoService {
 
     public Endereco buscarPorId(int id) {
 
-        return enderecoRepository.findById(id).orElseThrow(() -> new NoSuchElementException("Nenhum endereço foi encontrado"));
+        return enderecoRepository.findById(id).orElseThrow(() -> new ObjetoNaoEncontrado("Nenhum endereço foi encontrado"));
     }
 
     public Endereco buscarPorCep(String cep) {
-        return enderecoRepository.findByCep(cep).orElseThrow(() -> new NoSuchElementException("Não foi possível achar nenhum endereço ligado a esse cep"));
+        return enderecoRepository.findByCep(cep).orElseThrow(() -> new ObjetoNaoEncontrado("Não foi possível achar nenhum endereço ligado a esse cep"));
     }
 
     public List<Endereco> buscarTodosEnderecos() {
@@ -112,7 +112,7 @@ public class EnderecoService {
     public Endereco deletarPorId(int id) {
 
       if(!enderecoRepository.existsById(id)){
-          throw new NoSuchElementException("Não foi encontrado nenhum endereço");
+          throw new ObjetoNaoEncontrado("Não foi encontrado nenhum endereço");
       }
      return  enderecoRepository.deleteById(id);
     }

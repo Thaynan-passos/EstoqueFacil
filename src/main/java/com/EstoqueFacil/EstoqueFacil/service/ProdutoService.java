@@ -1,8 +1,9 @@
 package com.EstoqueFacil.EstoqueFacil.service;
 
+import com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado;
 import com.EstoqueFacil.EstoqueFacil.repository.ProdutoRepository;
-import exceptions.CampoPreenchimento;
-import exceptions.ErroDePreenchimentoInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.CampoPreenchimento;
+import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
 import com.EstoqueFacil.EstoqueFacil.model.Produto;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -55,7 +56,7 @@ public class ProdutoService {
         produtoAtualizado.setGarantia(dadosAtualizados.getGarantia());
         produtoAtualizado.setValorUnitario(dadosAtualizados.getValorUnitario());
         produtoAtualizado.setClassificacao(dadosAtualizados.getClassificacao());
-        produtoAtualizado.setCodigoBarras(dadosAtualizados.getCodigoBarras());
+        produtoAtualizado.setCodigoProduto(dadosAtualizados.getCodigoBarras());
 
         return produtoRepository.save(produtoAtualizado);
     }
@@ -63,7 +64,7 @@ public class ProdutoService {
     @Transactional
     public Produto deletarProdutoPorNome(String nome){
         if (!produtoRepository.existsByNome(nome)) {
-            throw new NoSuchElementException("Nenhum produto encontrado");
+            throw new ObjetoNaoEncontrado("Nenhum produto encontrado");
         }
         return produtoRepository.deleteByNome(nome);
     }

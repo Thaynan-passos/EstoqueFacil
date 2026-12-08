@@ -1,15 +1,17 @@
 package com.EstoqueFacil.EstoqueFacil.service;
 
+import com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado;
 import com.EstoqueFacil.EstoqueFacil.model.Endereco;
 import com.EstoqueFacil.EstoqueFacil.model.Setor;
 import com.EstoqueFacil.EstoqueFacil.model.TipoSetor;
 import com.EstoqueFacil.EstoqueFacil.repository.SetorRepository;
-import exceptions.ErroDePreenchimentoInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
+
 
 @Service
 public class SetorService {

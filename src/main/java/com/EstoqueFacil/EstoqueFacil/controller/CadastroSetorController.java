@@ -7,7 +7,7 @@ import com.EstoqueFacil.EstoqueFacil.model.TipoSetor;
 import com.EstoqueFacil.EstoqueFacil.repository.FuncionarioRepository;
 import com.EstoqueFacil.EstoqueFacil.service.SetorService;
 import com.EstoqueFacil.EstoqueFacil.utils.AuthUtil;
-import exceptions.ErroDePreenchimentoInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

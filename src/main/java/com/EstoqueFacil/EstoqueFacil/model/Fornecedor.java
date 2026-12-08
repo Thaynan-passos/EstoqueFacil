@@ -1,15 +1,17 @@
 package com.EstoqueFacil.EstoqueFacil.model;
 
 
-
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.validator.constraints.br.CNPJ;
 import jakarta.validation.Valid;
 
 import java.util.List;
 
-
+@Getter
+@Setter
 @Entity
 @Table(name="fornecedor")
 public class Fornecedor {
@@ -55,50 +57,10 @@ public class Fornecedor {
     @Valid
     private Endereco endereco;
 
-    public int getIdFornecedor() {
-        return idFornecedor;
-    }
-    public void setIdFornecedor(int idFornecedor) {
-        this.idFornecedor = idFornecedor;
-    }
-
-    public String getCnpj(){
-        return cnpj;
-    }
 
     public void setCnpj(String cnpj){
 
         this.cnpj =cnpj.trim().replaceAll("\\D", "");
     }
 
-    public String getRazaoSocial() {
-        return razaoSocial;
-    }
-
-    public void setRazaoSocial(String razaoSocial) {
-        this.razaoSocial = razaoSocial;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public List<Telefone> getTelefone() {
-        return telefone;
-    }
-
-    public void setTelefone(List<Telefone> telefone) {
-        this.telefone = telefone;
-    }
-
-    public Endereco getEndereco() {
-        return endereco;
-    }
-    public void setEndereco(Endereco endereco) {
-        this.endereco = endereco;
-    }
 }

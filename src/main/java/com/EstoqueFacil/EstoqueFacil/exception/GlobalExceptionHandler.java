@@ -1,12 +1,10 @@
 package com.EstoqueFacil.EstoqueFacil.exception;
 
-import exceptions.CampoPreenchimento;
-import exceptions.ErroDePreenchimentoInvalidoException;
-import exceptions.TelefoneInvalidoException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -16,6 +14,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.net.URI;
+import java.util.NoSuchElementException;
 
 /**
  * Handler global de exceptions para controllers baseados em Thymeleaf (retorno de views).
@@ -93,6 +92,22 @@ public class GlobalExceptionHandler {
                 ex.getName(), ex.getValue());
         redirectAttributes.addFlashAttribute("erro", mensagem);
         return "redirect:" + getReferer(request);
+    }
+
+    @ExceptionHandler(ObjetoNaoEncontrado.class)
+    public static ResponseEntity<String> handleObjetoNaoEncontrado(ObjetoNaoEncontrado ex) {
+        return ResponseEntity.badRequest().body(ex.getMessage());
+    }
+
+    @ExceptionHandler(NoSuchElementException.class)
+    public static ResponseEntity<String> handleNoSuchElementExceptio(NoSuchElementException ex) {
+        return ResponseEntity.badRequest().body(ex.getMessage());
+    }
+
+
+    @ExceptionHandler(ValorEquivocado.class)
+    public static ResponseEntity<String> handleValorEquivocado(ValorEquivocado ex) {
+        return ResponseEntity.badRequest().body(ex.getMessage());
     }
 
     /**

@@ -4,8 +4,9 @@ package com.EstoqueFacil.EstoqueFacil.service;
 import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.NoSuchElementException;
 
+
+import com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado;
 import org.springframework.stereotype.Service;
 
 import com.EstoqueFacil.EstoqueFacil.model.Relatorio;
@@ -14,7 +15,7 @@ import com.lowagie.text.Document;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.pdf.PdfWriter;
 
-import exceptions.ErroDePreenchimentoInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
 
 
 @Service
@@ -87,17 +88,17 @@ public class RelatorioService {
             return out.toByteArray();
 
         } catch (Exception e) {
-            throw new RuntimeException("Erro ao gerar PDF", e);
+            throw new ErroDePreenchimentoInvalidoException("Erro ao gerar PDF");
         }
     }
 
     public Relatorio buscarPorId(Integer id){
-        return relatorioRepository.findById(id).orElseThrow(() -> new NoSuchElementException("Nenhum relatório foi encontrado"));
+        return relatorioRepository.findById(id).orElseThrow(() -> new ObjetoNaoEncontrado("Nenhum relatório foi encontrado"));
     }
 
     public Relatorio buscarPorDataEmissao(LocalDate dataEmissao){
 
-         return relatorioRepository.findByDataEmissao(dataEmissao).orElseThrow(() -> new NoSuchElementException("Nenhum relatório foi encontrado."));
+         return relatorioRepository.findByDataEmissao(dataEmissao).orElseThrow(() -> new ObjetoNaoEncontrado("Nenhum relatório foi encontrado."));
     }
 
     public List<Relatorio> buscarTodosRelatorios() {
@@ -117,10 +118,10 @@ public class RelatorioService {
 
     public Relatorio deletarRelatorioPorId(int id){
         if(!relatorioRepository.existsById(id)) {
-            throw new NoSuchElementException("Não existe nenhum relatório com o id " + id);
+            throw new ObjetoNaoEncontrado("Não existe nenhum relatório com o id " + id);
         }
 
-        Relatorio relatorio = relatorioRepository.findById(id).orElseThrow(() -> new NoSuchElementException("Não existe nenhum relatório com o id " + id));
+        Relatorio relatorio = relatorioRepository.findById(id).orElseThrow(() -> new ObjetoNaoEncontrado("Não existe nenhum relatório com o id " + id));
 
         relatorioRepository.deleteById(id);
 

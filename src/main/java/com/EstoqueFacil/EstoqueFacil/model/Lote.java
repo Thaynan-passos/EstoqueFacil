@@ -4,13 +4,17 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
+import lombok.Getter;
+import lombok.Setter;
 
 
 import java.time.LocalDate;
 
+@Getter
+@Setter
 @Entity
 @Table(name="lote")
-public class Lote {
+public class    Lote {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -56,59 +60,4 @@ public class Lote {
     @NotNull(message = "O fornecedor do lote é obrigatório.")
     private Fornecedor fornecedor;
 
-    public int getIdLote() {
-        return idLote;
-    }
-
-    public void setIdLote(int idLote) {
-        this.idLote = idLote;
-    }
-
-    public LocalDate getDataFabricacao() {
-        return dataFabricacao;
-    }
-
-    public void setDataFabricacao(LocalDate dataFabricacao) {
-        this.dataFabricacao = dataFabricacao;
-    }
-
-    public LocalDate getDataValidade() {
-        return dataValidade;
-    }
-
-    public void setDataValidade(LocalDate dataValidade) {
-        this.dataValidade = dataValidade;
-    }
-
-    public int getQuantidade() {
-        return quantidade;
-    }
-
-    public void setQuantidade(int quantidade) {
-        this.quantidade = quantidade;
-    }
-
-    public LocalDate getDataFornecimento() {
-        return dataFornecimento;
-    }
-
-    public void setDataFornecimento(LocalDate dataFornecimento) {
-        this.dataFornecimento = dataFornecimento;
-    }
-
-    public Produto getProduto() {
-        return produto;
-    }
-
-    public void setProduto(Produto produto) {
-            this.produto = produto;
-    }
-
-    public Fornecedor getFornecedor() {
-        return fornecedor;
-    }
-
-    public void setFornecedor(Fornecedor fornecedor) {
-        this.fornecedor = fornecedor;
-    }
 }

@@ -2,16 +2,17 @@ package com.EstoqueFacil.EstoqueFacil.service;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.NoSuchElementException;
+
 import java.util.Optional;
 
+import com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado;
 import org.springframework.stereotype.Service;
 
 import com.EstoqueFacil.EstoqueFacil.model.Lote;
 import com.EstoqueFacil.EstoqueFacil.repository.LoteRepository;
 
-import exceptions.CampoPreenchimento;
-import exceptions.ErroDePreenchimentoInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.CampoPreenchimento;
+import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
 import jakarta.transaction.Transactional;
 
 @Service
@@ -55,7 +56,7 @@ public class LoteService {
 
     public Optional<Lote> buscarPorId(Integer id){
         if (!loteRepository.existsById(id)) {
-            throw new NoSuchElementException("Não foi possível encontrar nenhum lote");
+            throw new ObjetoNaoEncontrado("Não foi possível encontrar nenhum lote");
         }
         return loteRepository.findById(id);
     }
@@ -65,9 +66,9 @@ public class LoteService {
 
     public Lote buscarPorNumeroLote(long numeroLote) {
         if (numeroLote <= 0) {
-            throw new NoSuchElementException("Não foi possível encontrar nenhum lote");
+            throw new ObjetoNaoEncontrado("Não foi possível encontrar nenhum lote");
         }
-        return loteRepository.findByNumeroLote(numeroLote).orElseThrow(() -> new NoSuchElementException("Não foi possível encontrar nenhum lote"));
+        return loteRepository.findByNumeroLote(numeroLote).orElseThrow(() -> new ObjetoNaoEncontrado("Não foi possível encontrar nenhum lote"));
     }
 
     public Lote atualizarLotePorNumero(long numero, Lote dadosAtualizados) {
@@ -83,10 +84,10 @@ public class LoteService {
     @Transactional
     public Lote deletarLotePorNumero(long numeroLote){
         if(!loteRepository.existsByNumeroLote(numeroLote)) {
-            throw new NoSuchElementException("Não existe nenhum Lote com esse numero");
+            throw new ObjetoNaoEncontrado("Não existe nenhum Lote com esse numero");
         }
 
-        Lote lote = loteRepository.findByNumeroLote(numeroLote).orElseThrow(() -> new NoSuchElementException("Não existe nenhum Lote com esse numero"));
+        Lote lote = loteRepository.findByNumeroLote(numeroLote).orElseThrow(() -> new ObjetoNaoEncontrado("Não existe nenhum Lote com esse numero"));
 
         loteRepository.deleteByNumeroLote(numeroLote);
 

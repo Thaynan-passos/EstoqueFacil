@@ -4,11 +4,15 @@ package com.EstoqueFacil.EstoqueFacil.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
+@Setter
 @Entity
 @Table(name = "requisicao")
 public class Requisicao {
@@ -48,60 +52,4 @@ public class Requisicao {
 
     private List<RequisicaoProduto> produtos = new ArrayList<>();
 
-    public Integer getIdRequisicao() {
-        return idRequisicao;
-    }
-
-    public void setIdRequisicao(Integer idRequisicao) {
-        this.idRequisicao = idRequisicao;
-    }
-
-    public LocalDate getDataRequisicao() {
-        return dataRequisicao;
-    }
-
-    public void setDataRequisicao(LocalDate dataRequisicao) {
-        this.dataRequisicao = dataRequisicao;
-    }
-
-    public Status getStatus() {
-        return status;
-    }
-
-    public void setStatus(Status status) {
-        this.status = status;
-    }
-
-    public String getMotivo() {
-        return motivo;
-    }
-
-    public void setMotivo(String motivo) {
-        this.motivo = motivo;
-    }
-
-    public Setor getSetor() {
-        return setor;
-    }
-
-    public void setSetor(Setor setor) {
-        this.setor = setor;
-    }
-
-    public List<RequisicaoProduto> getProdutos() {
-        return produtos;
-    }
-
-    public void setProdutos(List<RequisicaoProduto> produtos) {
-        this.produtos = produtos;
-    }
-
-    public Funcionario getFuncionario() {
-        return funcionario;
-    }
-
-    public void setFuncionario(Funcionario funcionario) {
-        this.funcionario = funcionario;
-    }
-    
 }

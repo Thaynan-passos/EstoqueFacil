@@ -6,6 +6,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
+import lombok.Getter;
+import lombok.Setter;
 
 
 import java.math.BigDecimal;
@@ -14,7 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-
+@Getter
+@Setter
 @Entity
 @Table(name="produto")
 public class Produto {
@@ -56,21 +59,7 @@ public class Produto {
     @JsonIgnore
     private List<RequisicaoProduto> requisicoes = new ArrayList<>();
 
-    public Integer getIdProduto() {
-        return idProduto;
-    }
 
-    public void setIdProduto(int idProduto) {
-        this.idProduto = idProduto;
-    }
-
-    public String getNome() {
-        return nome;
-    }
-
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
 
     public String getCodigoBarras() {
         return codigoProduto;
@@ -78,46 +67,6 @@ public class Produto {
 
     public void setCodigoBarras(String codigoProduto) {
         this.codigoProduto = codigoProduto;
-    }
-
-    public int getGarantia() {
-        return garantia;
-    }
-
-    public void setGarantia(int garantia) {
-        this.garantia = garantia;
-    }
-
-    public LocalDate getDataCadastro() {
-        return dataCadastro;
-    }
-
-    public void setDataCadastro(LocalDate dataCadastro) {
-        this.dataCadastro = dataCadastro;
-    }
-
-    public BigDecimal getValorUnitario() {
-        return valorUnitario;
-    }
-
-    public void setValorUnitario(BigDecimal valorUnitario) {
-        this.valorUnitario = valorUnitario;
-    }
-
-    public ClassificacaoProduto getClassificacao() {
-        return classificacao;
-    }
-
-    public void setClassificacao(ClassificacaoProduto classificacao) {
-        this.classificacao = classificacao;
-    }
-
-    public List<RequisicaoProduto> getRequisicoes() {
-        return requisicoes;
-    }
-
-    public void setRequisicoes(List<RequisicaoProduto> requisicoes) {
-        this.requisicoes = requisicoes;
     }
 
     @Override

@@ -5,12 +5,15 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import jakarta.validation.constraints.PositiveOrZero;
+import lombok.Getter;
+import lombok.Setter;
 
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-
+@Getter
+@Setter
 @Entity
 @Table(name="relatorio")
 public class Relatorio {
@@ -23,7 +26,7 @@ public class Relatorio {
     @NotNull (message = "Não pode ficar nulo.")
     private LocalDate dataEmissao;
 
-    @Column(name="descricao", nullable = false, length = 45)
+    @Column(name="descricao", nullable = false, length = 500)
     @NotBlank (message = "É necessário escrever qual vai ser o tipo do relatório.")
     private String descricao;
 
@@ -51,67 +54,5 @@ public class Relatorio {
     @NotNull(message = "O funcionário emissor é obrigatório.")
     private Funcionario funcionario;
 
-    public int getIdRelatorio() {
-        return idRelatorio;
-    }
 
-    public void setIdRelatorio(int idRelatorio) {
-        this.idRelatorio = idRelatorio;
-    }
-
-    public LocalDate getDataEmissao() {
-        return dataEmissao;
-    }
-
-    public void setDataEmissao(LocalDate dataEmissao) {
-        this.dataEmissao = dataEmissao;
-    }
-
-    public String getDescricao() {
-        return descricao;
-    }
-
-    public void setDescricao(String descricao) {
-        this.descricao = descricao;
-    }
-
-    public BigDecimal getValorTotalEntrada() {
-        return valorTotalEntrada;
-    }
-
-    public void setValorTotalEntrada(BigDecimal valorTotalEntrada) {
-        this.valorTotalEntrada = valorTotalEntrada;
-    }
-
-    public BigDecimal getValorTotalSaida() {
-        return valorTotalSaida;
-    }
-
-    public void setValorTotalSaida(BigDecimal valorTotalSaida) {
-        this.valorTotalSaida = valorTotalSaida;
-    }
-
-    public LocalDate getDataInicio() {
-        return dataInicio;
-    }
-
-    public void setDataInicio(LocalDate dataInicio) {
-        this.dataInicio = dataInicio;
-    }
-
-    public LocalDate getDataFim() {
-        return dataFim;
-    }
-
-    public void setDataFim(LocalDate dataFim) {
-        this.dataFim = dataFim;
-    }
-
-    public Funcionario getFuncionario() {
-        return funcionario;
-    }
-
-    public void setFuncionario(Funcionario funcionario) {
-        this.funcionario = funcionario;
-    }
 }

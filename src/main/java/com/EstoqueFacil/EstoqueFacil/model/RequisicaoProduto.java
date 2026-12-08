@@ -4,9 +4,13 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.Objects;
 
+@Getter
+@Setter
 @Entity
 @Table(name="requisicao_produto")
 public class RequisicaoProduto {
@@ -31,17 +35,6 @@ public class RequisicaoProduto {
     private int quantidadeSolicitada;
 
 
-    public RequisicaoProdutoId getId() {
-        return id;
-    }
-
-    public void setId(RequisicaoProdutoId id) {
-        this.id = id;
-    }
-
-    public Produto getProduto() {
-        return produto;
-    }
     public void setProduto(Produto produto) {
         this.produto = produto;
 
@@ -52,9 +45,7 @@ public class RequisicaoProduto {
             id.setProdutoId(produto.getIdProduto());
     }
 
-    public Requisicao getRequisicao() {
-        return requisicao;
-    }
+
 
     public void setRequisicao(Requisicao requisicao) {
         this.requisicao = requisicao;
@@ -66,12 +57,6 @@ public class RequisicaoProduto {
             id.setRequisicaoId(requisicao.getIdRequisicao());
     }
 
-    public int getQuantidadeSolicitada() {
-        return quantidadeSolicitada;
-    }
-    public void setQuantidadeSolicitada(int quantidadeSolicitada) {
-        this.quantidadeSolicitada = quantidadeSolicitada;
-    }
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

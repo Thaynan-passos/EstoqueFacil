@@ -1,5 +1,6 @@
 package com.EstoqueFacil.EstoqueFacil.service;
 
+import com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado;
 import com.EstoqueFacil.EstoqueFacil.model.*;
 import com.EstoqueFacil.EstoqueFacil.repository.FuncionarioSetorRepository;
 import com.EstoqueFacil.EstoqueFacil.repository.ProdutoRepository;
@@ -72,7 +73,7 @@ public class RequisicaoService {
         FuncionarioSetor funcionarioSetor = funcionarioSetorRepository
                 .findByFuncionario(funcionario)
                 .orElseThrow(() ->
-                        new RuntimeException("Funcionário não possui um setor cadastrado."));
+                        new ObjetoNaoEncontrado("Funcionário não possui um setor cadastrado."));
 
 
         // Associa o setor automaticamente
@@ -99,9 +100,9 @@ public class RequisicaoService {
             }
 
             if (rp.getProduto() == null ||
-                    rp.getProduto().getIdProduto() == null) {
+                    rp.getRequisicao().getIdRequisicao() == null) {
 
-                throw new NoSuchElementException(
+                throw new ObjetoNaoEncontrado(
                         "Produto inválido na requisição.");
             }
 
@@ -114,7 +115,7 @@ public class RequisicaoService {
 
             Produto produto = produtoRepository.findById(produtoId)
                     .orElseThrow(() ->
-                            new NoSuchElementException(
+                            new ObjetoNaoEncontrado(
                                     "Produto não encontrado."));
 
             rp.setProduto(produto);
@@ -127,7 +128,7 @@ public class RequisicaoService {
     public Requisicao buscarPorId(Integer id) {
         return requisicaoRepository.findById(id)
                 .orElseThrow(() ->
-                        new NoSuchElementException(
+                        new ObjetoNaoEncontrado(
                                 "Nenhuma requisição foi encontrada."));
     }
 
@@ -135,7 +136,7 @@ public class RequisicaoService {
 
         return requisicaoRepository.findByDataRequisicao(dataRequisicao)
                 .orElseThrow(() ->
-                        new NoSuchElementException(
+                        new ObjetoNaoEncontrado(
                                 "Nenhuma requisição foi encontrada."));
     }
 

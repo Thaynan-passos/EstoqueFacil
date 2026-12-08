@@ -23,9 +23,7 @@ public class FornecedorController {
     @PostMapping
     public ResponseEntity<?> CriarFornecedor(@RequestBody Fornecedor fornecedor) {
 
-        fornecedorService.cadastrarFornecedor(fornecedor);
-
-        return ResponseEntity.status(HttpStatus.OK).body(fornecedorService.cadastrarFornecedor(fornecedor));
+        return ResponseEntity.status(HttpStatus.CREATED).body(fornecedorService.cadastrarFornecedor(fornecedor));
     }
 
     @GetMapping

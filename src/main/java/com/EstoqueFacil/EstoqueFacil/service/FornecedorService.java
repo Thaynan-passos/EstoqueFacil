@@ -1,5 +1,6 @@
 package com.EstoqueFacil.EstoqueFacil.service;
 
+import com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado;
 import com.EstoqueFacil.EstoqueFacil.model.Fornecedor;
 import com.EstoqueFacil.EstoqueFacil.repository.FornecedorRepository;
 import com.EstoqueFacil.EstoqueFacil.exception.CampoPreenchimento;
@@ -10,7 +11,7 @@ import jakarta.validation.Validator;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.NoSuchElementException;
+
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -34,7 +35,7 @@ public class FornecedorService {
 
     public Fornecedor buscarPorCnpj(String cnpj) {
 
-        return fornecedorRepository.findByCnpj(cnpj).orElseThrow(() -> new NoSuchElementException("Nenhum fornecedor foi encontrado"));
+        return fornecedorRepository.findByCnpj(cnpj).orElseThrow(() -> new ObjetoNaoEncontrado("Nenhum fornecedor foi encontrado"));
     }
 
     public List<Fornecedor> buscarTodosFornecedores() {
@@ -61,7 +62,7 @@ public class FornecedorService {
     public Fornecedor deletarPorCnpj(String cnpj) {
 
         if (!fornecedorRepository.existsByCnpj(cnpj)) {
-            throw new NoSuchElementException("Nenhum fornecedor foi encontrado");
+            throw new ObjetoNaoEncontrado("Nenhum fornecedor foi encontrado");
         }
         return fornecedorRepository.deleteByCnpj(cnpj);
 

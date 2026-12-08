@@ -14,6 +14,8 @@ import java.util.NoSuchElementException;
 @Service
 public class ProdutoService {
 
+    public static final long LIMITE_ESTOQUE_BAIXO = 10L;
+
     private final ProdutoRepository produtoRepository;
     public ProdutoService(ProdutoRepository produtoRepository) {
         this.produtoRepository = produtoRepository;
@@ -21,7 +23,7 @@ public class ProdutoService {
 
     public void validarDataCadastro(LocalDate dataCadastro){
 
-        if(!dataCadastro.isEqual(LocalDate.now())){
+        if(dataCadastro == null || !dataCadastro.isEqual(LocalDate.now())){
             throw new ErroDePreenchimentoInvalidoException("A data do cadastrante deve ser referente ao dia atual (quando foi cadastrado)");
         }
     }
@@ -68,10 +70,34 @@ public class ProdutoService {
         return produtoRepository.deleteByNome(nome);
     }
 
+    public long contarProdutosComEstoqueBaixo(){
+        return produtoRepository.countProdutosComEstoqueBaixo(LIMITE_ESTOQUE_BAIXO);
+    }
+
     public void validarProduto(Produto produto){
+        if(produto == null){
+            throw new ErroDePreenchimentoInvalidoException("Produto inválido.");
+        }
+
         validarDataCadastro(produto.getDataCadastro());
 
-        if(produtoRepository.existsByCodigoProduto(produto.getCodigoBarras())){
+        if(produto.getNome() == null || produto.getNome().isBlank()){
+            throw new ErroDePreenchimentoInvalidoException("O nome do produto é obrigatório.");
+        }
+
+        String nomeNormalizado = produto.getNome().trim();
+        produto.setNome(nomeNormalizado);
+        if(produtoRepository.existsByNome(nomeNormalizado)){
+            throw new ErroDePreenchimentoInvalidoException("Já existe um produto cadastrado com este nome.");
+        }
+
+        if(produto.getCodigoBarras() == null || produto.getCodigoBarras().isBlank()){
+            throw new ErroDePreenchimentoInvalidoException("O código de barras é obrigatório.");
+        }
+
+        String codigoNormalizado = produto.getCodigoBarras().trim();
+        produto.setCodigoBarras(codigoNormalizado);
+        if(produtoRepository.existsByCodigoProduto(codigoNormalizado)){
             throw new ErroDePreenchimentoInvalidoException("Produto existente");
         }
     }

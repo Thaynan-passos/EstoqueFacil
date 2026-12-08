@@ -2,7 +2,11 @@ package com.EstoqueFacil.EstoqueFacil.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 @Entity
 @Table(name = "endereco")
 public class Endereco {
@@ -35,25 +39,9 @@ public class Endereco {
     private String rua;
 
 
-    public int  getIdEndereco() {
-        return idEndereco;
-    }
-
-    public void setIdEndereco(int idEndereco) {
-        this.idEndereco = idEndereco;
-    }
-
-    public String getBairro() {
-        return bairro;
-    }
-
     public void setBairro(String bairro) {
 
         this.bairro = bairro.trim();
-    }
-
-    public String getCep() {
-        return cep;
     }
 
     public void setCep(String cep) {
@@ -63,36 +51,14 @@ public class Endereco {
 
     }
 
-    public String getEstado() {
-        return estado;
-    }
-
     public void setEstado(String estado) {
 
         this.estado = estado.trim();
     }
 
-    public String getCidade() {
-        return cidade;
-    }
-
     public void setCidade(String cidade) {
 
         this.cidade = cidade.trim();
-    }
-
-    public String getNumeroCasa() {
-        return numeroCasa;
-    }
-
-    public void setNumeroCasa(String numeroCasa) {
-
-        this.numeroCasa = numeroCasa;
-
-    }
-
-    public String getRua() {
-        return rua;
     }
 
     public void setRua(String rua) {

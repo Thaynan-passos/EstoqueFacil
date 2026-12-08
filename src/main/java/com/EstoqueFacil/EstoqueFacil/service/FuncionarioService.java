@@ -8,9 +8,9 @@ import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
+import com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,8 +20,8 @@ import com.EstoqueFacil.EstoqueFacil.model.PasswordResetToken;
 import com.EstoqueFacil.EstoqueFacil.repository.FuncionarioRepository;
 import com.EstoqueFacil.EstoqueFacil.repository.PasswordResetTokenRepository;
 
-import exceptions.CampoPreenchimento;
-import exceptions.ErroDePreenchimentoInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.CampoPreenchimento;
+import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
 import jakarta.transaction.Transactional;
 
 @Service
@@ -90,12 +90,12 @@ public class FuncionarioService {
 
     public Funcionario buscarPorCpf(String cpf) {
 
-        return funcionarioRepository.findByCpf(cpf).orElseThrow(() -> new NoSuchElementException("Nenhum funcionário encontrado"));
+        return funcionarioRepository.findByCpf(cpf).orElseThrow(() -> new ObjetoNaoEncontrado("Nenhum funcionário encontrado"));
     }
 
     public Funcionario buscarPorId(Integer id) {
         return funcionarioRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Funcionário não encontrado."));
+                .orElseThrow(() -> new ObjetoNaoEncontrado("Funcionário não encontrado."));
     }
 
     public List<Funcionario> buscarTodosFuncionarios() {
@@ -210,7 +210,7 @@ public class FuncionarioService {
     public Funcionario deletarPorCpf(String cpf) {
 
         if (!funcionarioRepository.existsByCpf(cpf)) {
-           throw new NoSuchElementException("Nenhum funcionário encontrado");
+           throw new ObjetoNaoEncontrado("Nenhum funcionário encontrado");
         }
         return funcionarioRepository.deleteByCpf(cpf);
 

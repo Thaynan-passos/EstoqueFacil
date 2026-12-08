@@ -6,8 +6,11 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import jakarta.validation.constraints.PositiveOrZero;
+import lombok.Getter;
+import lombok.Setter;
 
-
+@Getter
+@Setter
 @Entity
 @Table (name="setor")
 public class Setor {
@@ -35,45 +38,5 @@ public class Setor {
     @NotNull(message = "Não pode ficar nulo.")
     @Valid
     private Endereco endereco;
-
-
-    public Integer getIdSetor() {
-        return idSetor;
-    }
-
-    public void setIdSetor(Integer idSetor) {
-        this.idSetor = idSetor;
-    }
-
-    public String getNomeSetor() {
-        return nomeSetor;
-    }
-
-    public void setNomeSetor(String nomeSetor) {
-        this.nomeSetor = nomeSetor;
-    }
-
-    public int getCapacidade() {
-        return capacidade;
-    }
-
-    public void setCapacidade(int capacidade) {
-        this.capacidade = capacidade;
-    }
-
-    public TipoSetor getTipoSetor() {
-        return tipoSetor;
-    }
-
-    public void setTipoSetor(TipoSetor tipoSetor) {
-        this.tipoSetor = tipoSetor;
-    }
-
-    public Endereco getEndereco() {
-        return endereco;
-    }
-    public void setEndereco(Endereco endereco) {
-        this.endereco = endereco;
-    }
 
 }

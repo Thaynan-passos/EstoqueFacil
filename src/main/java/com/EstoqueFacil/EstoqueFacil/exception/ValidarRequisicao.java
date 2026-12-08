@@ -1,7 +1,6 @@
-package com.EstoqueFacil.EstoqueFacil.service;
+package com.EstoqueFacil.EstoqueFacil.exception;
 
 
-import exceptions.CampoPreenchimento;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -17,8 +16,8 @@ public class ValidarRequisicao {
         return ResponseEntity.badRequest().body(ex.getMessage());
     }
 
-    @ExceptionHandler(NoSuchElementException.class)
-    public static ResponseEntity<String> handleNoSuchElementException(NoSuchElementException ex) {
+    @ExceptionHandler(ObjetoNaoEncontrado.class)
+    public static ResponseEntity<String> handleObjetoNaoEncontrado(ObjetoNaoEncontrado ex) {
         return ResponseEntity.badRequest().body(ex.getMessage());
     }
 

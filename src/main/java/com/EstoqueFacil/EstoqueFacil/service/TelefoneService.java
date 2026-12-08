@@ -1,13 +1,14 @@
 package com.EstoqueFacil.EstoqueFacil.service;
 
+import com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado;
 import com.EstoqueFacil.EstoqueFacil.repository.TelefoneRepository;
 import com.EstoqueFacil.EstoqueFacil.model.Telefone;
-import exceptions.CampoPreenchimento;
-import exceptions.TelefoneInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.CampoPreenchimento;
+import com.EstoqueFacil.EstoqueFacil.exception.TelefoneInvalidoException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.NoSuchElementException;
+
 
 @Service
 public class TelefoneService {
@@ -41,7 +42,7 @@ public class TelefoneService {
 
     public Telefone buscarTelefonePorId(int id) {
 
-        return telefoneRepository.findById(id).orElseThrow(() -> new NoSuchElementException("Nenhum telefone foi encontrado"));
+        return telefoneRepository.findById(id).orElseThrow(() -> new ObjetoNaoEncontrado("Nenhum telefone foi encontrado"));
     }
 
     public List<Telefone> buscarTodosTelefones() {
@@ -66,7 +67,7 @@ public class TelefoneService {
     public Telefone deletarTelefonePorId(int id) {
 
         if(!telefoneRepository.existsById(id)){
-            throw new NoSuchElementException("Não foi encontrado nenhum telefone");
+            throw new ObjetoNaoEncontrado("Não foi encontrado nenhum telefone");
         }
 
         return telefoneRepository.deleteById(id);

@@ -23,7 +23,7 @@ public class Relatorio {
     @NotNull (message = "Não pode ficar nulo.")
     private LocalDate dataEmissao;
 
-    @Column(name="descricao", nullable = false, length = 45)
+    @Column(name="descricao", nullable = false, length = 500)
     @NotBlank (message = "É necessário escrever qual vai ser o tipo do relatório.")
     private String descricao;
 

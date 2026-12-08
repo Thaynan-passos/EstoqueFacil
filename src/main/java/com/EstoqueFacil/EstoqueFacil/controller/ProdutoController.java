@@ -40,10 +40,9 @@ public class ProdutoController {
     }
 
     @PutMapping("/atualizar")
-    public  ResponseEntity<?> atualizarProdutoPorNome(@Valid String nome, @Valid @RequestBody Produto produto){
-
-
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(produtoService.atualizarProdutosPorNome(nome, produto));
+    public  ResponseEntity<?> atualizarProdutoPorNome(@Valid @RequestParam String nome, @Valid @RequestBody Produto produto){
+        
+        return ResponseEntity.status(HttpStatus.OK).body(produtoService.atualizarProdutosPorNome(nome, produto));
     }
 
     @DeleteMapping("/deletar")

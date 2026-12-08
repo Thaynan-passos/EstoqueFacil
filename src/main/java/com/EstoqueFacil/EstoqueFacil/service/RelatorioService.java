@@ -34,8 +34,8 @@ public class RelatorioService {
 
     public  void validarDataCriacao(LocalDate dataInicio) {
 
-        if(dataInicio.isBefore(LocalDate.now())){
-            throw new ErroDePreenchimentoInvalidoException("A data não pode ser antes do dia atual");
+        if(dataInicio.isAfter(LocalDate.now())){
+            throw new ErroDePreenchimentoInvalidoException("A data não pode ser depois do dia atual");
         }
     }
 

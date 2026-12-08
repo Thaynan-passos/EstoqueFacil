@@ -32,7 +32,6 @@ public class EnderecoService {
     public static void cepValidar(String cep){
 
 
-
         //exatos 8 dígitos
         if(!cep.trim().matches("^\\d{5}-\\d{3}$|^\\d{8}$")){
             throw new ErroDePreenchimentoInvalidoException("\nO CEP deve conter exatamente 8 números");
@@ -126,9 +125,6 @@ public class EnderecoService {
         numeroCasaValidar(endereco.getNumeroCasa());
         estadoValidar(endereco.getEstado());
 
-        if(enderecoRepository.existsByCep(endereco.getCep())) {
-            throw new CampoPreenchimento("Esse Cep já foi cadastrado");
-        }
     }
 
 

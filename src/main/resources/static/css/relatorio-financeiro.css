@@ -121,6 +121,24 @@ a.btn-acao:hover {
     transform: translateY(-1px);
 }
 
+.btn-remover {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 4px;
+    background: #b42318;
+    color: #fff;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-remover:hover {
+    background: #8f1c13;
+}
+
 .filtros {
     display:flex;
     gap:12px;

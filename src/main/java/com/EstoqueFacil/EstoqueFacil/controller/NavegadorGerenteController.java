@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 
 import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
+import com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado;
 
 @Controller
 public class NavegadorGerenteController {
@@ -140,6 +141,22 @@ public class NavegadorGerenteController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("erro",
                     "Não foi possível salvar o relatório. Confira as datas e os valores informados.");
+        }
+
+        return "redirect:/relatorio-financeiro";
+    }
+
+    @PostMapping("/relatorio-financeiro/{id}/deletar")
+    public String deletarRelatorio(@PathVariable int id, RedirectAttributes redirectAttributes) {
+        if (!authUtil.isLogado()) return "redirect:/login";
+        if (!authUtil.hasRole("ROLE_GERENTE")) return authUtil.getDashboardRedirect();
+
+        try {
+            Relatorio removido = relatorioService.deletarRelatorioPorId(id);
+            redirectAttributes.addFlashAttribute("sucesso",
+                    "Relatório '" + removido.getDescricao() + "' apagado com sucesso.");
+        } catch (ObjetoNaoEncontrado e) {
+            redirectAttributes.addFlashAttribute("erro", e.getMessage());
         }
 
         return "redirect:/relatorio-financeiro";

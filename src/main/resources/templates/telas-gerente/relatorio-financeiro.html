@@ -98,6 +98,13 @@
 				<td th:text="${r.valorTotalSaida}"></td>
 
 				<td><a class="btn-acao" th:href="@{/relatorio/pdf/{id}(id=${r.idRelatorio})}" th:attr="aria-label='Baixar PDF do relatório ' + ${r.descricao}">Baixar PDF</a></td>
+				<td>
+					<form th:action="@{/relatorio-financeiro/{id}/deletar(id=${r.idRelatorio})}"
+					      method="post" onsubmit="return confirm('Apagar este relatório? Esta ação não pode ser desfeita.');">
+						<button type="submit" class="btn-remover"
+						        th:attr="aria-label='Apagar relatório ' + ${r.descricao}">Apagar</button>
+					</form>
+				</td>
 
 			</tr>
 			</tbody>

@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
 
 
 import java.math.BigDecimal;
@@ -42,10 +43,12 @@ public class Relatorio {
 
     @Column(name = "data_inicio", nullable = false)
     @NotNull (message = "Não pode ficar nulo.")
+    @DateTimeFormat(pattern = "dd/MM/yyyy")
     private LocalDate dataInicio;
 
     @Column(name = "data_fim", nullable = false)
     @NotNull (message = "Não pode ficar nulo.")
+    @DateTimeFormat(pattern = "dd/MM/yyyy")
     private LocalDate dataFim;
 
 

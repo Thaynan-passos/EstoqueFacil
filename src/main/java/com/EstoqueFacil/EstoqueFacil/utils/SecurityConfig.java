@@ -15,6 +15,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import jakarta.servlet.http.HttpSession;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.core.Ordered;
 import org.springframework.security.core.context.SecurityContextHolder;
 import com.EstoqueFacil.EstoqueFacil.service.AuthService;
 
@@ -113,13 +115,17 @@ public class SecurityConfig {
                             boolean isAlmoxarife = authorities.stream()
                                     .anyMatch(a -> a.getAuthority().equals("ROLE_ALMOXARIFADO"));
 
+                            String targetUrl;
                             if (isGerente) {
-                                response.sendRedirect(response.encodeRedirectURL("/dashboard-gerente"));
+                                targetUrl = "/dashboard-gerente";
                             } else if (isAlmoxarife) {
-                                response.sendRedirect(response.encodeRedirectURL("/dashboard-almoxarife"));
+                                targetUrl = "/dashboard-almoxarife";
                             } else {
-                                response.sendRedirect(response.encodeRedirectURL("/dashboard-funcionario"));
+                                targetUrl = "/dashboard-funcionario";
                             }
+                            String tabId = TabSessionSupport.resolveTabId(request);
+                            targetUrl = TabSessionSupport.appendTabParam(targetUrl, tabId, request.getServerName());
+                            response.sendRedirect(response.encodeRedirectURL(targetUrl));
                         })
                         .permitAll()
                 )
@@ -150,5 +156,12 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public FilterRegistrationBean<TabSessionFilter> tabSessionFilterRegistration() {
+        FilterRegistrationBean<TabSessionFilter> registration = new FilterRegistrationBean<>(new TabSessionFilter());
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 10);
+        return registration;
     }
 }

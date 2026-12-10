@@ -68,8 +68,17 @@ jobs:
       - name: Validate Compose configuration
         run: docker compose config -q
 
+      - name: Build application image with cache
+        run: |
+          docker buildx build \
+            --load \
+            --tag estoquefacil-app:latest \
+            --cache-from type=gha,scope=estoquefacil-app \
+            --cache-to type=gha,mode=max,scope=estoquefacil-app \
+            .
+
       - name: Start containers and wait for healthchecks
-        run: docker compose up --build --detach --wait --wait-timeout 240
+        run: docker compose up --detach --wait --wait-timeout 240
 
       - name: Verify application health endpoint
         run: |

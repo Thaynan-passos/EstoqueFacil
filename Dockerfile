@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1.7
 FROM maven:3.9.9-eclipse-temurin-21 AS builder
 
 WORKDIR /app
@@ -22,7 +23,21 @@ RUN set -e; \
 COPY pom.xml .
 COPY src ./src
 
-RUN mvn clean package -DskipTests
+RUN --mount=type=cache,id=maven-repository,target=/root/.m2,sharing=locked \
+    set -e; \
+    tentativas=0; \
+    until mvn --batch-mode --no-transfer-progress \
+        -Dmaven.wagon.http.retryHandler.count=5 \
+        -Dmaven.wagon.http.retryHandler.requestSentEnabled=true \
+        clean package -DskipTests; do \
+        tentativas=$((tentativas + 1)); \
+        if [ "$tentativas" -ge 6 ]; then \
+            echo "Falha ao baixar dependencias Maven apos 6 tentativas"; \
+            exit 1; \
+        fi; \
+        echo "Tentativa Maven $tentativas falhou; nova tentativa em 15 segundos..."; \
+        sleep 15; \
+    done
 
 FROM eclipse-temurin:21-jre
 

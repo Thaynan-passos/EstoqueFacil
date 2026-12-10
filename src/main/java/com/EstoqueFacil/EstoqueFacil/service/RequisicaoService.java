@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Set;
 
 @Service
@@ -99,14 +98,17 @@ public class RequisicaoService {
                         "A quantidade deve ser maior que zero.");
             }
 
-            if (rp.getProduto() == null ||
-                    rp.getRequisicao().getIdRequisicao() == null) {
-
+            if (rp.getProduto() == null) {
                 throw new ObjetoNaoEncontrado(
                         "Produto inválido na requisição.");
             }
 
             Integer produtoId = rp.getProduto().getIdProduto();
+
+            if (produtoId == null || produtoId <= 0) {
+                throw new ObjetoNaoEncontrado(
+                        "Produto inválido na requisição.");
+            }
 
             if (!produtosAdicionados.add(produtoId)) {
                 throw new ErroDePreenchimentoInvalidoException(

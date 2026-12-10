@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.security.core.context.DeferredSecurityContext;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpRequestResponseHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Component;
@@ -25,6 +26,18 @@ public class TabAwareSecurityContextRepository implements SecurityContextReposit
     private static final int MAX_TABS_PER_SESSION = 20;
 
     private final HttpSessionSecurityContextRepository defaultDelegate = new HttpSessionSecurityContextRepository();
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public SecurityContext loadContext(HttpRequestResponseHolder requestResponseHolder) {
+        HttpServletRequest request = requestResponseHolder.getRequest();
+        String tabId = TabSessionSupport.resolveTabId(request);
+        if (tabId == null) {
+            return defaultDelegate.loadContext(requestResponseHolder);
+        }
+        SecurityContext existing = findTabContext(request, tabId);
+        return existing != null ? existing : SecurityContextHolder.createEmptyContext();
+    }
 
     @Override
     public DeferredSecurityContext loadDeferredContext(HttpServletRequest request) {

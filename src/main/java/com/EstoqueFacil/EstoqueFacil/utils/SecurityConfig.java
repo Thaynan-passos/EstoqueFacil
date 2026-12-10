@@ -14,6 +14,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import jakarta.servlet.http.HttpSession;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.EstoqueFacil.EstoqueFacil.service.AuthService;
 
 @Configuration
@@ -21,10 +23,19 @@ public class SecurityConfig {
 
     private final AuthService authService;
     private final ClusterProperties clusterProperties;
+    private final TabAwareSecurityContextRepository tabAwareSecurityContextRepository;
+    private final TabAwareCsrfTokenRepository tabAwareCsrfTokenRepository;
 
-    public SecurityConfig(AuthService authService, ClusterProperties clusterProperties) {
+    public SecurityConfig(
+            AuthService authService,
+            ClusterProperties clusterProperties,
+            TabAwareSecurityContextRepository tabAwareSecurityContextRepository,
+            TabAwareCsrfTokenRepository tabAwareCsrfTokenRepository
+    ) {
         this.authService = authService;
         this.clusterProperties = clusterProperties;
+        this.tabAwareSecurityContextRepository = tabAwareSecurityContextRepository;
+        this.tabAwareCsrfTokenRepository = tabAwareCsrfTokenRepository;
     }
 
     @Bean
@@ -46,6 +57,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .userDetailsService(authService)
+                .securityContext(sc -> sc.securityContextRepository(tabAwareSecurityContextRepository))
+                .csrf(csrf -> csrf.csrfTokenRepository(tabAwareCsrfTokenRepository))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/login", "/recuperar-senha", "/recuperar-senha/**", "/error", "/actuator/health", "/css/**", "/js/**", "/images/**", "/static/**", "/favicon.ico").permitAll()
                         // GERENTE
@@ -101,18 +114,34 @@ public class SecurityConfig {
                                     .anyMatch(a -> a.getAuthority().equals("ROLE_ALMOXARIFADO"));
 
                             if (isGerente) {
-                                response.sendRedirect("/dashboard-gerente");
+                                response.sendRedirect(response.encodeRedirectURL("/dashboard-gerente"));
                             } else if (isAlmoxarife) {
-                                response.sendRedirect("/dashboard-almoxarife");
+                                response.sendRedirect(response.encodeRedirectURL("/dashboard-almoxarife"));
                             } else {
-                                response.sendRedirect("/dashboard-funcionario");
+                                response.sendRedirect(response.encodeRedirectURL("/dashboard-funcionario"));
                             }
                         })
                         .permitAll()
                 )
 
                 .logout(logout -> logout
-                        .logoutSuccessUrl("/login")
+                        .invalidateHttpSession(false)
+                        .addLogoutHandler((request, response, authentication) -> {
+                            String tabId = TabSessionSupport.resolveTabId(request);
+                            if (tabId != null) {
+                                tabAwareSecurityContextRepository.clearTabContext(request, tabId);
+                                tabAwareCsrfTokenRepository.clearTabToken(request, tabId);
+                            }
+                            SecurityContextHolder.clearContext();
+                            if (!tabAwareSecurityContextRepository.hasRemainingTabs(request)) {
+                                HttpSession session = request.getSession(false);
+                                if (session != null) {
+                                    session.invalidate();
+                                }
+                            }
+                        })
+                        .logoutSuccessHandler((request, response, authentication) ->
+                                response.sendRedirect("/login"))
                         .permitAll()
                 );
         return http.build();

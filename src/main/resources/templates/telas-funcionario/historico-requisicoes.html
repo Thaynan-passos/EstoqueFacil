@@ -51,7 +51,9 @@
 
 <script>document.addEventListener("DOMContentLoaded", async () => {
 
-    const response = await fetch("/requisicao/minhas");
+    const tabId = new URLSearchParams(window.location.search).get("tab");
+    const tabQuery = tabId ? "?tab=" + encodeURIComponent(tabId) : "";
+    const response = await fetch("/requisicao/minhas" + tabQuery);
     const requisicoes = await response.json();
 
     const tbody = document.getElementById("tbody-requisicoes");

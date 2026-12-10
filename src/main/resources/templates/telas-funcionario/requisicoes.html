@@ -149,7 +149,10 @@
             headers[csrfHeader] = csrfToken;
         }
 
-        const response = await fetch("/requisicao", {
+        const tabId = new URLSearchParams(window.location.search).get("tab");
+        const tabQuery = tabId ? "?tab=" + encodeURIComponent(tabId) : "";
+
+        const response = await fetch("/requisicao" + tabQuery, {
             method: "POST",
             credentials: "same-origin",
             headers,

@@ -16,7 +16,7 @@
                 <span th:text="${erro}"></span>
             </div>
 
-            <form th:action="@{/login}" method="post">
+            <form th:action="@{/login(tab=${tabId})}" method="post">
 
                 <h1 class="h1">Login</h1>
                 <h2 id="EstoqueFacil">Estoque Fácil</h2>
@@ -45,7 +45,7 @@
                 </div>
 
                 <p style="margin-top: 15px;">
-                    <a th:href="@{/recuperar-senha}">Esqueceu sua senha?</a>
+                    <a th:href="@{/recuperar-senha(tab=${tabId})}">Esqueceu sua senha?</a>
                 </p>
 
             </form>

@@ -20,6 +20,11 @@
     <a th:href="@{/desativar-funcionario}" class="menu-btn">
         Gerenciar Funcionários
     </a>
+    <form th:action="@{/logout}" method="post" class="logout-form" style="width: 85%; margin-top: auto; margin-bottom: 25px;">
+        <button type="submit" class="menu-btn logout-btn" style="width: 100%; border: none; cursor: pointer; background: rgba(255,255,255,0.12);">
+            Sair
+        </button>
+    </form>
 </div>
 
 <header>
@@ -29,6 +34,11 @@
 </header>
 
 <section>
+
+    <div th:if="${sucesso}" class="mensagem-sucesso"
+         style="background-color:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7;border-radius:6px;padding:12px;margin-bottom:15px;font-weight:bold;">
+        <span th:text="${sucesso}"></span>
+    </div>
 
     <div th:if="${erro}" class="mensagem-erro">
         <span th:text="${erro}"></span>
@@ -60,7 +70,7 @@
                 <label for="senha">Senha</label>
                 <!-- Container criado para isolar o posicionamento do olho -->
                 <div class="senha-container">
-                    <input type="password" id="senha" name="senha" placeholder="Digite sua senha">
+                    <input type="password" id="senha" name="senha" placeholder="Digite sua senha" required>
                     <span id="toggleSenha" class="olho-btn">👁️</span>
                 </div>
             </div>
@@ -160,7 +170,7 @@
         </div>
 
         <div class="botoes-acao">
-            <button type="button" class="btn-cancelar">Cancelar</button>
+            <button type="reset" class="btn-cancelar">Cancelar</button>
             <button type="submit" class="btn-salvar">Cadastrar Funcionário</button>
         </div>
     </form>

@@ -23,6 +23,11 @@
     <a th:href="@{/desativar-funcionario}" class="menu-btn">
         Gerenciar Funcionários
     </a>
+    <form th:action="@{/logout}" method="post" class="logout-form" style="width: 85%; margin-top: auto; margin-bottom: 25px;">
+        <button type="submit" class="menu-btn logout-btn" style="width: 100%; border: none; cursor: pointer; background: rgba(255,255,255,0.12);">
+            Sair
+        </button>
+    </form>
 </div>
 
 
@@ -43,6 +48,11 @@
 </header>
 
 <section>
+
+    <div th:if="${erro}" class="mensagem-erro"
+         style="background-color:#fdecea;color:#b71c1c;border:1px solid #f5c2c7;border-radius:6px;padding:12px;margin-bottom:15px;font-weight:bold;">
+        <span th:text="${erro}"></span>
+    </div>
 
     <div class="area-filtros">
 

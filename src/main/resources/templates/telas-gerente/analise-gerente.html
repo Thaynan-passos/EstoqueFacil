@@ -20,6 +20,11 @@
     <a th:href="@{/desativar-funcionario}" class="menu-btn">
         Gerenciar Funcionários
     </a>
+    <form th:action="@{/logout}" method="post" class="logout-form" style="width: 85%; margin-top: auto; margin-bottom: 25px;">
+        <button type="submit" class="menu-btn logout-btn" style="width: 100%; border: none; cursor: pointer; background: rgba(255,255,255,0.12);">
+            Sair
+        </button>
+    </form>
 </div>
 
 <header>
@@ -34,16 +39,16 @@
         <input id="busca" type="text" class="input-filtro" placeholder="Buscar por código, produto ou solicitante...">
         <select id="setor-filtro" class="select-filtro">
             <option value="">Todos os Setores</option>
-            <option value="almoxarifado">Almoxarifado</option>
-            <option value="gerência">Gerência</option>
-            <option value="financeiro">Financeiro</option>
-
+            <option th:each="s : ${setores}"
+                    th:value="${#strings.toLowerCase(s.nomeSetor)}"
+                    th:text="${s.nomeSetor}">
+            </option>
         </select>
         <select id="status-filtro" class="select-filtro">
             <option value="">Qualquer Status</option>
             <option value="pendente">Pendente</option>
             <option value="aprovado">Aprovado</option>
-            <option value="desaprovado">Desaprovado</option>
+            <option value="negado">Negado / Recusado</option>
         </select>
         <button class="btn-filtrar" onclick="filtrarAnalise()">Filtrar</button>
     </div>

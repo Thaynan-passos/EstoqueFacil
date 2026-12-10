@@ -54,13 +54,31 @@ public class NavegadorAlmoxarifeController {
     @Autowired
     private com.EstoqueFacil.EstoqueFacil.service.FornecedorService fornecedorService;
 
+    @Autowired
+    private MovimentacaoRepository movimentacaoRepository;
+
     @GetMapping("/dashboard-almoxarife")
     public String dashboardAlmoxarife(Model model) {
 
         if (!authUtil.isLogado())
             return "redirect:/login";
 
+        LocalDate hoje = LocalDate.now();
+        List<Movimentacao> movsHoje = movimentacaoRepository
+                .findByDataMovimentacaoBetweenOrderByDataMovimentacaoDescIdMovimentacaoDesc(hoje, hoje);
+
+        long entradasHoje = movsHoje.stream()
+                .filter(m -> m.getTipo() == TipoMovimentacao.ENTRADA)
+                .count();
+        long saidasHoje = movsHoje.stream()
+                .filter(m -> m.getTipo() == TipoMovimentacao.SAIDA)
+                .count();
+        long itensEmFalta = produtoRepository.countProdutosComEstoqueBaixo(0L);
+
         model.addAttribute("totalProdutos", produtoRepository.count());
+        model.addAttribute("entradasHoje", entradasHoje);
+        model.addAttribute("saidasHoje", saidasHoje);
+        model.addAttribute("itensEmFalta", itensEmFalta);
 
         model.addAttribute("movimentacoes",
                 movimentacaoService.buscarTodasMovimentacoes());

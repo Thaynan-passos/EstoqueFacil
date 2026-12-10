@@ -26,6 +26,11 @@
     <a th:href="@{/minhas-solicitacoes}" class="menu-btn">
         Minhas Solicitações
     </a>
+    <form th:action="@{/logout}" method="post" class="logout-form" style="width: 85%; margin-top: auto; margin-bottom: 25px;">
+        <button type="submit" class="menu-btn logout-btn" style="width: 100%; border: none; cursor: pointer; background: rgba(255,255,255,0.12);">
+            Sair
+        </button>
+    </form>
 
 </div>
 
@@ -40,10 +45,10 @@
         <input type="text" placeholder="Pesquisar Produto">
 
         <select>
-            <option>Todos os Status</option>
-            <option>Pendente</option>
-            <option>Aprovada</option>
-            <option>Recusada</option>
+            <option value="">Todos os Status</option>
+            <option value="PENDENTE">Pendente</option>
+            <option value="APROVADO">Aprovada</option>
+            <option value="NEGADO">Recusada</option>
         </select>
 
     </div>
@@ -96,7 +101,9 @@
             if (req.status === "NEGADO") statusClass = "status-recusada";
 
             const data = req.dataRequisicao
-                ? new Date(req.dataRequisicao).toLocaleDateString("pt-BR")
+                ? (String(req.dataRequisicao).includes("-")
+                    ? String(req.dataRequisicao).split("T")[0].split("-").reverse().join("/")
+                    : String(req.dataRequisicao))
                 : "";
 
             const tr = document.createElement("tr");
@@ -140,13 +147,13 @@
 
         const valor = this.value.toLowerCase();
 
-        if (valor === "todos os status") {
+        if (valor === "") {
             renderTabela(requisicoesCache);
             return;
         }
 
         const filtrado = requisicoesCache.filter(req =>
-            req.status.toLowerCase() === valor
+            (req.status || "").toLowerCase() === valor
         );
 
         renderTabela(filtrado);

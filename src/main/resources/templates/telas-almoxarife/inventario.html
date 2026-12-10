@@ -26,6 +26,11 @@
     <a th:href="@{/cadastrar-produto}" class="menu-btn">
         Cadastrar um Produto
     </a>
+    <form th:action="@{/logout}" method="post" class="logout-form" style="width: 85%; margin-top: auto; margin-bottom: 25px;">
+        <button type="submit" class="menu-btn logout-btn" style="width: 100%; border: none; cursor: pointer; background: rgba(255,255,255,0.12);">
+            Sair
+        </button>
+    </form>
 </div>
 
 <header>
@@ -38,13 +43,6 @@
 
         <input id="busca" type="text" placeholder="Pesquisar produto">
 
-        <select>
-            <option>Todas Categorias</option>
-        </select>
-
-        <select>
-            <option>Todos Fornecedores</option>
-        </select>
         <select id="categoria-filtro">
 
             <option value="">Todas Categorias</option>

@@ -170,6 +170,7 @@ public class NavegadorGerenteController {
 
         model.addAttribute("pendentes", requisicaoService.buscarPendentes());
         model.addAttribute("historico", requisicaoService.buscarHistorico());
+        model.addAttribute("setores", setorRepository.findAll());
 
         return "telas-gerente/analise-gerente";
     }

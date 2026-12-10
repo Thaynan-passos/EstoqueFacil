@@ -47,22 +47,22 @@
 
         <div class="card">
             <h3>Total de Produtos</h3>
-
+            <span th:text="${totalProdutos}">0</span>
         </div>
 
         <div class="card">
             <h3>Entradas Hoje</h3>
-
+            <span th:text="${entradasHoje}">0</span>
         </div>
 
         <div class="card">
             <h3>Saídas Hoje</h3>
-
+            <span th:text="${saidasHoje}">0</span>
         </div>
 
         <div class="card">
             <h3>Itens em Falta</h3>
-
+            <span th:text="${itensEmFalta}">0</span>
         </div>
 
     </div>
@@ -85,11 +85,11 @@
 
             <tbody>
             <tr th:each="m : ${movimentacoes}">
-                <td th:text="${m.produto.nome}"></td>
+                <td th:text="${m.produto != null ? m.produto.nome : 'Produto'}"></td>
                 <td th:text="${m.descricao}"></td>
 
                 <td>
-                    <span th:text="${m.status}"></span>
+                    <span th:text="${m.tipo != null ? m.tipo : m.status}"></span>
                 </td>
 
                 <td th:text="${m.quantidade}"></td>

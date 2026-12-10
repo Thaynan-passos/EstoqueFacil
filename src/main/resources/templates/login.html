@@ -16,6 +16,10 @@
                 <span th:text="${erro}"></span>
             </div>
 
+            <div th:if="${param.error != null}" class="mensagem-erro">
+                <span>CPF ou senha inválidos.</span>
+            </div>
+
             <form th:action="@{/login(tab=${tabId})}" method="post">
 
                 <h1 class="h1">Login</h1>

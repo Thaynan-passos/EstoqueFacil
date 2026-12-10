@@ -32,14 +32,14 @@ public class TabSessionFilter extends OncePerRequestFilter {
             public String encodeURL(String url) {
                 String encoded = super.encodeURL(url);
                 String tabId = TabSessionSupport.resolveTabId(request);
-                return TabSessionSupport.appendTabParam(encoded, tabId);
+                return TabSessionSupport.appendTabParam(encoded, tabId, request.getServerName());
             }
 
             @Override
             public String encodeRedirectURL(String url) {
                 String encoded = super.encodeRedirectURL(url);
                 String tabId = TabSessionSupport.resolveTabId(request);
-                return TabSessionSupport.appendTabParam(encoded, tabId);
+                return TabSessionSupport.appendTabParam(encoded, tabId, request.getServerName());
             }
         };
 

@@ -56,20 +56,38 @@ public final class TabSessionSupport {
         return null;
     }
 
-    public static String appendTabParam(String url, String tabId) {
+    public static String appendTabParam(String url, String tabId, String serverName) {
         if (url == null || url.isBlank() || tabId == null) {
             return url;
         }
         String lower = url.toLowerCase();
-        if (lower.startsWith("http://") || lower.startsWith("https://")
-                || lower.startsWith("//") || lower.startsWith("javascript:")
+        if (lower.startsWith("//") || lower.startsWith("javascript:")
                 || lower.startsWith("mailto:") || lower.startsWith("#")) {
             return url;
         }
 
-        for (String prefix : STATIC_PREFIXES) {
-            if (url.startsWith(prefix)) {
+        if (lower.startsWith("http://") || lower.startsWith("https://")) {
+            try {
+                java.net.URI uri = java.net.URI.create(url);
+                if (uri.getHost() == null || serverName == null || !uri.getHost().equalsIgnoreCase(serverName)) {
+                    return url;
+                }
+                String path = uri.getRawPath();
+                if (path != null) {
+                    for (String prefix : STATIC_PREFIXES) {
+                        if (path.startsWith(prefix)) {
+                            return url;
+                        }
+                    }
+                }
+            } catch (IllegalArgumentException ex) {
                 return url;
+            }
+        } else {
+            for (String prefix : STATIC_PREFIXES) {
+                if (url.startsWith(prefix)) {
+                    return url;
+                }
             }
         }
 

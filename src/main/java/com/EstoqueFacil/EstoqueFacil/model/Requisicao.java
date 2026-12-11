@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -51,5 +52,14 @@ public class Requisicao {
     )
 
     private List<RequisicaoProduto> produtos = new ArrayList<>();
+
+    @Column(name = "codigo_retirada", unique = true, length = 16)
+    private String codigoRetirada;
+
+    @Column(name = "codigo_utilizado", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean codigoUtilizado = false;
+
+    @Column(name = "data_retirada")
+    private LocalDateTime dataRetirada;
 
 }

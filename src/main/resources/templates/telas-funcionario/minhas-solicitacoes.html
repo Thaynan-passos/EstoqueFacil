@@ -64,6 +64,7 @@
                 <th>Quantidade</th>
                 <th>Data</th>
                 <th>Status</th>
+                <th>Código de Retirada</th>
             </tr>
             </thead>
             <tbody id="tbody-solicitacoes"></tbody>
@@ -126,7 +127,24 @@
             tdStatus.className = statusClass;
             tdStatus.textContent = req.status ?? "";
 
-            tr.append(tdId, tdProduto, tdQuantidade, tdData, tdStatus);
+            const tdCodigo = document.createElement("td");
+            if (req.codigoRetirada) {
+                if (req.codigoUtilizado) {
+                    const s = document.createElement("s");
+                    s.textContent = req.codigoRetirada;
+                    tdCodigo.appendChild(s);
+                    tdCodigo.append(" (Utilizado)");
+                } else {
+                    const code = document.createElement("code");
+                    code.textContent = req.codigoRetirada;
+                    code.style.cssText = "background:#e8f5e9;color:#1b5e20;padding:4px 8px;border-radius:4px;font-weight:bold;letter-spacing:1px;";
+                    tdCodigo.appendChild(code);
+                }
+            } else {
+                tdCodigo.textContent = "-";
+            }
+
+            tr.append(tdId, tdProduto, tdQuantidade, tdData, tdStatus, tdCodigo);
             tbody.appendChild(tr);
         });
     }

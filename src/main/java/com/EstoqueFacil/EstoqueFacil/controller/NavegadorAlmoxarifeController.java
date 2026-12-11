@@ -18,7 +18,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.EstoqueFacil.EstoqueFacil.service.LoteService;
 import com.EstoqueFacil.EstoqueFacil.service.MovimentacaoService;
 import com.EstoqueFacil.EstoqueFacil.service.ProdutoService;
+import com.EstoqueFacil.EstoqueFacil.service.RequisicaoService;
 import com.EstoqueFacil.EstoqueFacil.utils.AuthUtil;
+import jakarta.transaction.Transactional;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 @Controller
@@ -56,6 +59,9 @@ public class NavegadorAlmoxarifeController {
 
     @Autowired
     private MovimentacaoRepository movimentacaoRepository;
+
+    @Autowired
+    private RequisicaoService requisicaoService;
 
     @GetMapping("/dashboard-almoxarife")
     public String dashboardAlmoxarife(Model model) {
@@ -143,22 +149,97 @@ public class NavegadorAlmoxarifeController {
     }
 
     @GetMapping("/saidas-materiais")
-    public String saidaMateriais(Model model) {
+    public String saidaMateriais(@RequestParam(required = false) String codigo, Model model) {
 
         if (!authUtil.isLogado())
             return "redirect:/login";
 
         if (!authUtil.hasRole("ROLE_ALMOXARIFADO"))
             return authUtil.getDashboardRedirect();
-        model.addAttribute("lotes", loteService.buscarTodosLotes());
+
+        List<Lote> todosLotes = loteService.buscarTodosLotes();
+        model.addAttribute("lotes", todosLotes);
 
         model.addAttribute(
                 "funcionariosSetores",
                 funcionarioSetorRepository.buscarFuncionariosAtivos());
 
+        if (codigo != null && !codigo.isBlank()) {
+            model.addAttribute("codigoBuscado", codigo.trim().toUpperCase());
+            try {
+                Requisicao req = requisicaoService.buscarParaRetiradaPorCodigo(codigo);
+                RequisicaoProduto item = req.getProdutos().isEmpty() ? null : req.getProdutos().get(0);
+                List<Lote> lotesCompativeis = item == null
+                        ? List.of()
+                        : todosLotes.stream()
+                                .filter(l -> l.getProduto() != null
+                                        && l.getProduto().getIdProduto() == item.getProduto().getIdProduto()
+                                        && l.getQuantidade() >= item.getQuantidadeSolicitada())
+                                .toList();
 
+                model.addAttribute("requisicaoEncontrada", req);
+                model.addAttribute("itemRequisicao", item);
+                model.addAttribute("lotesCompativeis", lotesCompativeis);
+            } catch (Exception e) {
+                model.addAttribute("erroCodigo", e.getMessage());
+            }
+        }
 
         return "telas-almoxarife/saidas-materiais";
+    }
+
+    @PostMapping("/saidas-materiais/retirar-codigo")
+    @Transactional
+    public String aprovarRetiradaPorCodigo(@RequestParam String codigo,
+                                           @RequestParam Integer loteId,
+                                           RedirectAttributes redirectAttributes) {
+        if (!authUtil.isLogado())
+            return "redirect:/login";
+
+        if (!authUtil.hasRole("ROLE_ALMOXARIFADO"))
+            return authUtil.getDashboardRedirect();
+
+        try {
+            Requisicao req = requisicaoService.buscarParaRetiradaPorCodigo(codigo);
+            if (req.getProdutos().isEmpty()) {
+                redirectAttributes.addFlashAttribute("erro", "A requisição não possui produtos vinculados.");
+                return "redirect:/saidas-materiais";
+            }
+
+            RequisicaoProduto item = req.getProdutos().get(0);
+            Lote lote = loteRepository.findById(loteId)
+                    .orElseThrow(() -> new com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado("Lote não encontrado."));
+
+            if (lote.getProduto() == null
+                    || lote.getProduto().getIdProduto() != item.getProduto().getIdProduto()) {
+                redirectAttributes.addFlashAttribute("erro", "O lote selecionado não corresponde ao produto solicitado.");
+                return "redirect:/saidas-materiais?codigo=" + req.getCodigoRetirada();
+            }
+
+            String observacao = "Retirada via código " + req.getCodigoRetirada()
+                    + " (Req #" + req.getIdRequisicao() + ")";
+
+            movimentacaoService.registrarSaida(
+                    loteId,
+                    item.getQuantidadeSolicitada(),
+                    req.getFuncionario().getIdFuncionario(),
+                    req.getSetor().getIdSetor(),
+                    observacao
+            );
+
+            requisicaoService.marcarCodigoUtilizado(req);
+
+            redirectAttributes.addFlashAttribute(
+                    "sucesso",
+                    "Retirada aprovada! Código " + req.getCodigoRetirada()
+                            + " utilizado (" + item.getQuantidadeSolicitada() + "x "
+                            + item.getProduto().getNome() + " para " + req.getFuncionario().getNome() + ")."
+            );
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("erro", e.getMessage());
+        }
+
+        return "redirect:/saidas-materiais";
     }
 
     @PostMapping("/saidas-materiais")

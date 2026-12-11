@@ -8,13 +8,18 @@ import com.EstoqueFacil.EstoqueFacil.repository.RequisicaoRepository;
 import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 @Service
 public class RequisicaoService {
+
+    private static final String CODIGO_ALFABETO = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final RequisicaoRepository requisicaoRepository;
     private final ProdutoRepository produtoRepository;
@@ -200,8 +205,55 @@ public class RequisicaoService {
         Requisicao requisicao = buscarPorId(id);
 
         requisicao.setStatus(status);
+        if (status == Status.APROVADO && (requisicao.getCodigoRetirada() == null || requisicao.getCodigoRetirada().isBlank())) {
+            requisicao.setCodigoRetirada(gerarCodigoUnico());
+            requisicao.setCodigoUtilizado(false);
+            requisicao.setDataRetirada(null);
+        }
 
         requisicaoRepository.save(requisicao);
+    }
+
+    public Requisicao buscarParaRetiradaPorCodigo(String codigo) {
+        if (codigo == null || codigo.isBlank()) {
+            throw new ErroDePreenchimentoInvalidoException("Informe o código de retirada.");
+        }
+
+        Requisicao requisicao = requisicaoRepository.findByCodigoRetiradaWithDetails(codigo.trim())
+                .orElseThrow(() -> new ObjetoNaoEncontrado("Código de retirada não encontrado."));
+
+        if (requisicao.getStatus() != Status.APROVADO) {
+            throw new ErroDePreenchimentoInvalidoException("Esta requisição não está aprovada para retirada.");
+        }
+
+        if (requisicao.isCodigoUtilizado()) {
+            throw new ErroDePreenchimentoInvalidoException("Este código de retirada já foi utilizado.");
+        }
+
+        return requisicao;
+    }
+
+    public void marcarCodigoUtilizado(Requisicao requisicao) {
+        if (requisicao.isCodigoUtilizado()) {
+            throw new ErroDePreenchimentoInvalidoException("Este código de retirada já foi utilizado.");
+        }
+        requisicao.setCodigoUtilizado(true);
+        requisicao.setDataRetirada(LocalDateTime.now());
+        requisicaoRepository.save(requisicao);
+    }
+
+    private String gerarCodigoUnico() {
+        for (int tentativa = 0; tentativa < 20; tentativa++) {
+            StringBuilder sb = new StringBuilder("RET-");
+            for (int i = 0; i < 6; i++) {
+                sb.append(CODIGO_ALFABETO.charAt(RANDOM.nextInt(CODIGO_ALFABETO.length())));
+            }
+            String candidato = sb.toString();
+            if (!requisicaoRepository.existsByCodigoRetirada(candidato)) {
+                return candidato;
+            }
+        }
+        throw new IllegalStateException("Não foi possível gerar um código de retirada único.");
     }
 
     public Requisicao deletarRequisicaoPorId(int id) {

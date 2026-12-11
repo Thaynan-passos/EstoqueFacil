@@ -125,6 +125,7 @@
             <th>Data</th>
             <th>Qtd</th>
             <th>Status Final</th>
+            <th>Código de Retirada</th>
         </tr>
         </thead>
 
@@ -153,6 +154,16 @@
             (${req.status == T(com.EstoqueFacil.EstoqueFacil.model.Status).NEGADO} ? 'status-desaprovado' : 'status-pendente')"
               th:text="${req.status}">
         </span>
+            </td>
+
+            <td>
+                <span th:if="${req.codigoRetirada != null}">
+                    <code th:text="${req.codigoRetirada}"
+                          style="background:#eef2ff;color:#1e3a8a;padding:3px 7px;border-radius:4px;font-weight:bold;"></code>
+                    <small th:if="${req.codigoUtilizado}" style="color:#6b7280;display:block;">Utilizado</small>
+                    <small th:unless="${req.codigoUtilizado}" style="color:#15803d;display:block;">Disponível</small>
+                </span>
+                <span th:if="${req.codigoRetirada == null}">-</span>
             </td>
 
         </tr>

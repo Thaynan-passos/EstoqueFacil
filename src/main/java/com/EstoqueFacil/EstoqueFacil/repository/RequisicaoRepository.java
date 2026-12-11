@@ -16,7 +16,16 @@ import java.util.Optional;
 public interface RequisicaoRepository extends JpaRepository<Requisicao, Integer> {
 
   Optional<Requisicao> findByDataRequisicao(LocalDate dataRequisicao);
+  boolean existsByCodigoRetirada(String codigoRetirada);
   long countByStatus(Status status);
+
+  @Query("SELECT DISTINCT r FROM Requisicao r " +
+          "LEFT JOIN FETCH r.produtos rp " +
+          "LEFT JOIN FETCH rp.produto " +
+          "LEFT JOIN FETCH r.funcionario " +
+          "LEFT JOIN FETCH r.setor " +
+          "WHERE UPPER(r.codigoRetirada) = UPPER(:codigo)")
+  Optional<Requisicao> findByCodigoRetiradaWithDetails(@Param("codigo") String codigo);
   List<Requisicao> findTop5ByOrderByDataRequisicaoDesc();
   List<Requisicao> findTop5ByOrderByDataRequisicaoDescIdRequisicaoDesc();
   List<Requisicao> findByStatus(Status status);

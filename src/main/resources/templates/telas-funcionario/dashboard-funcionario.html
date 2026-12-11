@@ -83,6 +83,7 @@
                 <th>Produto</th>
                 <th>Quantidade</th>
                 <th>Status</th>
+                <th>Código de Retirada</th>
                 <th>Data</th>
             </tr>
             </thead>
@@ -111,6 +112,16 @@
                  r.status == T(com.EstoqueFacil.EstoqueFacil.model.Status).PENDENTE ? 'status-pendente' :
                  'status-recusada'}">
 </span>
+                </td>
+                <td>
+                    <span th:if="${r.codigoRetirada != null and !r.codigoUtilizado}">
+                        <code th:text="${r.codigoRetirada}"
+                              style="background:#e8f5e9;color:#1b5e20;padding:4px 8px;border-radius:4px;font-weight:bold;letter-spacing:1px;"></code>
+                    </span>
+                    <span th:if="${r.codigoRetirada != null and r.codigoUtilizado}" style="color:#6b7280;">
+                        <s th:text="${r.codigoRetirada}"></s> (Retirado)
+                    </span>
+                    <span th:if="${r.codigoRetirada == null}">-</span>
                 </td>
                 <td th:text="${r.dataRequisicao}"></td>
             </tr>

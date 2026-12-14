@@ -22,6 +22,10 @@ public class TelefoneService {
 
     public static void numeroTelefoneValidar(String numerotelefone) {
 
+        if (numerotelefone == null) {
+            throw new TelefoneInvalidoException("Atenção: O telefone é obrigatório.");
+        }
+
         String numeroLimpo = numerotelefone.replaceAll("[^0-9]", "");
 
         if (!numeroLimpo.matches("^\\d{10,11}$")) {

@@ -41,28 +41,27 @@ public class Endereco {
 
     public void setBairro(String bairro) {
 
-        this.bairro = bairro.trim();
+        this.bairro = (bairro == null) ? null : bairro.trim();
     }
 
     public void setCep(String cep) {
 
-        cep = cep.trim();
-        this.cep = cep.replace("-", "");
+        this.cep = (cep == null) ? null : cep.trim().replace("-", "");
 
     }
 
     public void setEstado(String estado) {
 
-        this.estado = estado.trim();
+        this.estado = (estado == null) ? null : estado.trim();
     }
 
     public void setCidade(String cidade) {
 
-        this.cidade = cidade.trim();
+        this.cidade = (cidade == null) ? null : cidade.trim();
     }
 
     public void setRua(String rua) {
-        this.rua = rua.trim();
+        this.rua = (rua == null) ? null : rua.trim();
     }
 
 }

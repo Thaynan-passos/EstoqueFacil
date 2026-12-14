@@ -25,7 +25,7 @@ public class Fornecedor {
     @CNPJ(message = "CNPJ inválido.")
     private  String cnpj;
 
-    @Column(name="razao_social", length=45, nullable = false)
+    @Column(name="razao_social", length=100, nullable = false)
     @NotBlank(message = "Digite a sua razão social.")
     @Size(min = 3, max = 100)
     @Pattern(
@@ -41,7 +41,7 @@ public class Fornecedor {
     private String email;
 
 
-    @ManyToMany(cascade = CascadeType.ALL)
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
             name = "fornecedor_telefone",
             joinColumns = @JoinColumn(name = "fk_id_fornecedor"),
@@ -51,7 +51,7 @@ public class Fornecedor {
     @Valid
     private List<Telefone> telefone;
 
-    @ManyToOne(cascade = CascadeType.ALL)
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "fk_endereco_fornecedor")
     @NotNull(message = "Não pode ficar nulo.")
     @Valid
@@ -60,7 +60,7 @@ public class Fornecedor {
 
     public void setCnpj(String cnpj){
 
-        this.cnpj =cnpj.trim().replaceAll("\\D", "");
+        this.cnpj = (cnpj == null) ? null : cnpj.trim().replaceAll("\\D", "");
     }
 
 }

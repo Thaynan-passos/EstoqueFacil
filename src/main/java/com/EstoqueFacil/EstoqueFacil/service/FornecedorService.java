@@ -2,6 +2,7 @@ package com.EstoqueFacil.EstoqueFacil.service;
 
 import com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado;
 import com.EstoqueFacil.EstoqueFacil.model.Fornecedor;
+import com.EstoqueFacil.EstoqueFacil.model.Telefone;
 import com.EstoqueFacil.EstoqueFacil.repository.FornecedorRepository;
 import com.EstoqueFacil.EstoqueFacil.exception.CampoPreenchimento;
 import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
@@ -79,7 +80,14 @@ public class FornecedorService {
             throw new ErroDePreenchimentoInvalidoException(mensagens);
         }
 
-        // 2. Validação de duplicidade
+        // 2. Validação do formato dos telefones (10 ou 11 dígitos, DDD válido)
+        for (Telefone telefone : fornecedor.getTelefone()) {
+            if (telefone != null) {
+                TelefoneService.numeroTelefoneValidar(telefone.getTelefone());
+            }
+        }
+
+        // 3. Validação de duplicidade
         if (fornecedorRepository.existsByCnpj(fornecedor.getCnpj())) {
             throw new CampoPreenchimento("Este CNPJ já está cadastrado");
         }

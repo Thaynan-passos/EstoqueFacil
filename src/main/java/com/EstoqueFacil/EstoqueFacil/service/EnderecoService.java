@@ -24,31 +24,33 @@ public class EnderecoService {
     public static void estadoValidar(String estado) {
 
         //apenas letras maiúsculas e exatas duas letras
-        if (!estado.matches("[A-Z]{2}")) {
+        if (estado == null || !estado.matches("[A-Z]{2}")) {
             throw new ErroDePreenchimentoInvalidoException("\nO Estado deve ser a sigla (ex: PE, SP) em maiúsculo");
         }
     }
 
     public static void cepValidar(String cep){
 
+
         //exatos 8 dígitos
-        if(!cep.trim().matches("^\\d{5}-\\d{3}$|^\\d{8}$")){
+        if(cep == null || !cep.trim().matches("^\\d{5}-\\d{3}$|^\\d{8}$")){
             throw new ErroDePreenchimentoInvalidoException("\nO CEP deve conter exatamente 8 números");
         }
+
 
     }
 
     public static void bairroValidar(String bairro){
 
 
-        if(bairro.length() < 2){
+        if(bairro == null || bairro.length() < 2){
             throw new ErroDePreenchimentoInvalidoException("\nO nome do bairro é muito curto");
         }
     }
 
     public static void cidadeValidar(String cidade){
 
-        if(cidade.length() < 3){
+        if(cidade == null || cidade.length() < 3){
             throw new ErroDePreenchimentoInvalidoException("\nO nome da cidade é muito curto");
         }
     }
@@ -115,6 +117,7 @@ public class EnderecoService {
         enderecoAtualizado.setEstado(dadosAtualizados.getEstado());
         enderecoAtualizado.setNumeroCasa(dadosAtualizados.getNumeroCasa());
 
+
         return enderecoRepository.save( enderecoAtualizado);
 
     }
@@ -136,5 +139,6 @@ public class EnderecoService {
         estadoValidar(endereco.getEstado());
 
     }
+
 
 }

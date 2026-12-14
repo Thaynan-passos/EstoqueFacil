@@ -39,7 +39,8 @@ public class FuncionarioSetorId implements Serializable {
         if (!(o instanceof FuncionarioSetorId)) return false;
         FuncionarioSetorId that = (FuncionarioSetorId) o;
         return Objects.equals(idFuncionario, that.idFuncionario) &&
-                Objects.equals(idSetor, that.idSetor);
+                Objects.equals(idSetor, that.idSetor) &&
+                Objects.equals(dataInicio, that.dataInicio);
     }
 
     @Override

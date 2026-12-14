@@ -83,6 +83,11 @@ public class SetorService {
                 || !setorRepository.existsByTipoSetor(TipoSetor.SETOR_FINANCEIRO);
     }
 
+    public Setor buscarSetorGerencia() {
+        return setorRepository.findFirstByTipoSetor(TipoSetor.SETOR_GERENCIA)
+                .orElseThrow(() -> new NoSuchElementException("O setor de gerência não foi encontrado."));
+    }
+
     public Setor buscarPorId(int id) {
         return setorRepository.findById(id)
                 .orElseThrow(() ->

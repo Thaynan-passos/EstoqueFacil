@@ -5,13 +5,15 @@ import com.EstoqueFacil.EstoqueFacil.model.Endereco;
 import com.EstoqueFacil.EstoqueFacil.model.Funcionario;
 import com.EstoqueFacil.EstoqueFacil.model.Telefone;
 import com.EstoqueFacil.EstoqueFacil.service.FuncionarioService;
+import com.EstoqueFacil.EstoqueFacil.service.FuncionarioSetorService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,17 +21,22 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Runner CLI acionado exclusivamente via propriedade {@code app.cli.create-manager=true}
- * (utilizado pelo script {@code criar-gerente.ps1}) para criar um gerente inicial sem
- * depender de credenciais fixas no arquivo {@code .env}.
+ * Inicializador acionado exclusivamente via propriedade {@code app.cli.create-manager=true}
+ * (utilizado pelos scripts {@code criar-gerente.ps1} e {@code criar-gerente.sh}) para criar um gerente
+ * inicial sem depender de credenciais fixas no arquivo {@code .env}.
+ *
+ * <p>Executa com {@code @Order(2)}, depois do {@link SetorCadastrado}. O gerente criado é vinculado
+ * ao setor {@code SETOR_GERENCIA}.</p>
  */
-@Component
+@Configuration(proxyBeanMethods = false)
+@Order(2)
 @ConditionalOnProperty(name = "app.cli.create-manager", havingValue = "true")
-public class InitialManagerCliRunner implements ApplicationRunner {
+public class GerenteCadastrado implements ApplicationRunner {
 
     private static final String DEFAULT_PHONE_TYPE = "CELULAR";
 
     private final FuncionarioService funcionarioService;
+    private final FuncionarioSetorService funcionarioSetorService;
     private final Validator validator;
     private final Environment environment;
 
@@ -50,10 +57,12 @@ public class InitialManagerCliRunner implements ApplicationRunner {
     ) {
     }
 
-    public InitialManagerCliRunner(FuncionarioService funcionarioService,
-                                   Validator validator,
-                                   Environment environment) {
+    public GerenteCadastrado(FuncionarioService funcionarioService,
+                             FuncionarioSetorService funcionarioSetorService,
+                             Validator validator,
+                             Environment environment) {
         this.funcionarioService = funcionarioService;
+        this.funcionarioSetorService = funcionarioSetorService;
         this.validator = validator;
         this.environment = environment;
     }
@@ -84,12 +93,11 @@ public class InitialManagerCliRunner implements ApplicationRunner {
     }
 
     /**
-     * Valida e persiste o gerente inicial utilizando as regras oficiais de negócio e BCrypt.
+     * Valida e persiste o gerente inicial utilizando as regras oficiais de negócio e BCrypt,
+     * vinculando-o ao setor de gerência.
      */
     public Funcionario createInitialManager(InitialManagerData data) {
-        boolean existeGerente = funcionarioService.buscarTodosFuncionarios()
-                .stream()
-                .anyMatch(f -> f.getCargo() == Cargo.GERENTE);
+        boolean existeGerente = funcionarioService.existeGerente();
 
         if (existeGerente && !data.permitirMultiplosGerentes()) {
             throw new IllegalStateException(
@@ -103,7 +111,7 @@ public class InitialManagerCliRunner implements ApplicationRunner {
         gerente.setCpf(data.cpf());
         gerente.setEmail(data.email().trim());
         gerente.setCargo(Cargo.GERENTE);
-        // Placeholder apenas para validação Bean Validation antes do hash definitivo no service
+        // Placeholder apenas para validação antes do hash definitivo no service
         gerente.setSenhaHash(data.senha());
 
         Endereco endereco = new Endereco();
@@ -135,7 +143,7 @@ public class InitialManagerCliRunner implements ApplicationRunner {
             throw new IllegalArgumentException("Dados inválidos para o gerente inicial: " + detalhes);
         }
 
-        return funcionarioService.cadastrarFuncionario(gerente, data.senha());
+        return funcionarioSetorService.cadastrarGerenteInicial(gerente, data.senha());
     }
 
     private String readRequired(String key, String label) {

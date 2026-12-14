@@ -15,7 +15,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.EstoqueFacil.EstoqueFacil.model.Cargo;
 import com.EstoqueFacil.EstoqueFacil.model.Funcionario;
+import com.EstoqueFacil.EstoqueFacil.model.Telefone;
 import com.EstoqueFacil.EstoqueFacil.model.PasswordResetToken;
 import com.EstoqueFacil.EstoqueFacil.repository.FuncionarioRepository;
 import com.EstoqueFacil.EstoqueFacil.repository.PasswordResetTokenRepository;
@@ -216,11 +218,31 @@ public class FuncionarioService {
 
     }
 
+    public boolean existeGerente() {
+        return funcionarioRepository.existsByCargo(Cargo.GERENTE);
+    }
+
+    private void validarTelefones(List<Telefone> telefones) {
+        if (telefones == null) {
+            return;
+        }
+        for (Telefone telefone : telefones) {
+            if (telefone != null) {
+                TelefoneService.numeroTelefoneValidar(telefone.getTelefone());
+            }
+        }
+    }
+
     public void validarFuncionario(Funcionario funcionario, String senhaPura) {
 
         nomeValidar(funcionario.getNome());
         senhaValidar(senhaPura);
 
+        if (funcionario.getCpf() == null || funcionario.getCpf().isBlank()) {
+            throw new CampoPreenchimento("É necessário digitar o seu cpf.");
+        }
+
+        validarTelefones(funcionario.getTelefone());
 
         if(funcionarioRepository.existsByCpf(funcionario.getCpf())){
             throw new CampoPreenchimento("CPF já cadastrado");

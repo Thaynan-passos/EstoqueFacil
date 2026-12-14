@@ -9,12 +9,10 @@ import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Getter;
 import lombok.Setter;
 
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 @Getter
 @Setter
@@ -74,12 +72,16 @@ public class Produto {
         if (this == o) return true;
         if (!(o instanceof Produto)) return false;
         Produto produto = (Produto) o;
-        return idProduto == produto.idProduto;
+        // Entidade nova (ainda sem ID gerado) só é igual a si mesma
+        if (getIdProduto() == 0 || produto.getIdProduto() == 0) return false;
+        return getIdProduto() == produto.getIdProduto();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idProduto);
+        // Valor constante por tipo: continua estável quando o ID é gerado no persist,
+        // e respeita o contrato com equals (iguais => mesmo hash).
+        return Produto.class.hashCode();
     }
     public Produto() {
     }

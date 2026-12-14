@@ -44,7 +44,7 @@ ENGINE = InnoDB;
 CREATE TABLE IF NOT EXISTS estoquefacil.fornecedor (
   id_fornecedor INT NOT NULL AUTO_INCREMENT,
   cnpj VARCHAR(14) NOT NULL,
-  razao_social VARCHAR(45) NOT NULL,
+  razao_social VARCHAR(100) NOT NULL,
   email VARCHAR(45) NOT NULL,
   fk_endereco_fornecedor INT NOT NULL,
   UNIQUE INDEX nome_unique (razao_social ASC),

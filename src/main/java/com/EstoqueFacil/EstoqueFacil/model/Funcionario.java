@@ -44,13 +44,13 @@ public class Funcionario {
     @NotNull(message = "É necessário indicar o cargo.")
     private Cargo cargo;
 
-    @ManyToMany(cascade = CascadeType.ALL)
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(name = "funcionario_telefone", joinColumns = @JoinColumn(name = "fk_id_funcionario"), inverseJoinColumns = @JoinColumn(name = "fk_id_telefone"))
     @NotNull(message = "Não pode ficar nulo.")
     @Valid
     private List<Telefone> telefone;
 
-    @ManyToOne(cascade = CascadeType.ALL)
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "fk_id_endereco")
     @NotNull(message = "Não pode ficar nulo.")
     @Valid
@@ -60,7 +60,7 @@ public class Funcionario {
     private boolean ativo = true;
 
     public void setCpf(String cpf) {
-        this.cpf = cpf.trim().replaceAll("\\D", "");
+        this.cpf = (cpf == null) ? null : cpf.trim().replaceAll("\\D", "");
     }
 
 }

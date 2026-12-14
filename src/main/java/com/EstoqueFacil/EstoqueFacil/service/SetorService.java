@@ -6,6 +6,7 @@ import com.EstoqueFacil.EstoqueFacil.model.Setor;
 import com.EstoqueFacil.EstoqueFacil.model.TipoSetor;
 import com.EstoqueFacil.EstoqueFacil.repository.SetorRepository;
 import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -105,6 +106,7 @@ public class SetorService {
         return setorRepository.save(setor);
     }
 
+    @Transactional
     public void deletarSetorPorId(int id) {
         if (!setorRepository.existsById(id)) {
             throw new NoSuchElementException("Não foi encontrado nenhum setor com ID: " + id);

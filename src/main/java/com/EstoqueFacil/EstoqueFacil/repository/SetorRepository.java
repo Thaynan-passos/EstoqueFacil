@@ -19,5 +19,6 @@ public interface SetorRepository extends JpaRepository<Setor,Integer> {
     Optional<Setor> findById(int id);
     List<Setor> findAll();
     boolean existsByTipoSetor(TipoSetor tipoSetor);
+    Optional<Setor> findFirstByTipoSetor(TipoSetor tipoSetor);
 }
 

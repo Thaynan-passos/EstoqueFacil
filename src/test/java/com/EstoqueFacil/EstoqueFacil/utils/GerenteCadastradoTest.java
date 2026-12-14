@@ -3,6 +3,7 @@ package com.EstoqueFacil.EstoqueFacil.utils;
 import com.EstoqueFacil.EstoqueFacil.model.Cargo;
 import com.EstoqueFacil.EstoqueFacil.model.Funcionario;
 import com.EstoqueFacil.EstoqueFacil.service.FuncionarioService;
+import com.EstoqueFacil.EstoqueFacil.service.FuncionarioSetorService;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,11 +16,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class InitialManagerCliRunnerTest {
+class GerenteCadastradoTest {
 
     private List<Funcionario> funcionariosExistentes;
     private String ultimaSenhaRecebida;
-    private InitialManagerCliRunner runner;
+    private GerenteCadastrado runner;
 
     @BeforeEach
     void setUp() {
@@ -28,12 +29,14 @@ class InitialManagerCliRunnerTest {
 
         FuncionarioService fakeService = new FuncionarioService(null, null) {
             @Override
-            public List<Funcionario> buscarTodosFuncionarios() {
-                return new ArrayList<>(funcionariosExistentes);
+            public boolean existeGerente() {
+                return funcionariosExistentes.stream().anyMatch(f -> f.getCargo() == Cargo.GERENTE);
             }
+        };
 
+        FuncionarioSetorService fakeSetorService = new FuncionarioSetorService(null, null, null) {
             @Override
-            public Funcionario cadastrarFuncionario(Funcionario funcionario, String senhaPura) {
+            public Funcionario cadastrarGerenteInicial(Funcionario funcionario, String senhaPura) {
                 ultimaSenhaRecebida = senhaPura;
                 funcionario.setIdFuncionario(funcionariosExistentes.size() + 1);
                 funcionariosExistentes.add(funcionario);
@@ -42,12 +45,12 @@ class InitialManagerCliRunnerTest {
         };
 
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
-        runner = new InitialManagerCliRunner(fakeService, validator, new MockEnvironment());
+        runner = new GerenteCadastrado(fakeService, fakeSetorService, validator, new MockEnvironment());
     }
 
     @Test
     void deveCriarGerenteInicialQuandoNaoExisteNenhum() {
-        InitialManagerCliRunner.InitialManagerData data = new InitialManagerCliRunner.InitialManagerData(
+        GerenteCadastrado.InitialManagerData data = new GerenteCadastrado.InitialManagerData(
                 "Administrador Inicial",
                 "445.523.661-90",
                 "admin@empresa.com",
@@ -79,7 +82,7 @@ class InitialManagerCliRunnerTest {
         existente.setCargo(Cargo.GERENTE);
         funcionariosExistentes.add(existente);
 
-        InitialManagerCliRunner.InitialManagerData data = new InitialManagerCliRunner.InitialManagerData(
+        GerenteCadastrado.InitialManagerData data = new GerenteCadastrado.InitialManagerData(
                 "Outro Gerente",
                 "44552366190",
                 "outro@empresa.com",
@@ -104,7 +107,7 @@ class InitialManagerCliRunnerTest {
         existente.setCargo(Cargo.GERENTE);
         funcionariosExistentes.add(existente);
 
-        InitialManagerCliRunner.InitialManagerData data = new InitialManagerCliRunner.InitialManagerData(
+        GerenteCadastrado.InitialManagerData data = new GerenteCadastrado.InitialManagerData(
                 "Segundo Gerente",
                 "44552366190",
                 "segundo@empresa.com",
@@ -127,7 +130,7 @@ class InitialManagerCliRunnerTest {
 
     @Test
     void deveRejeitarDadosInvalidosViaBeanValidation() {
-        InitialManagerCliRunner.InitialManagerData data = new InitialManagerCliRunner.InitialManagerData(
+        GerenteCadastrado.InitialManagerData data = new GerenteCadastrado.InitialManagerData(
                 "Administrador",
                 "11111111111", // CPF inválido
                 "email-invalido",

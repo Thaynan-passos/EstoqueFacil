@@ -2,7 +2,6 @@ package com.EstoqueFacil.EstoqueFacil.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
-import com.EstoqueFacil.EstoqueFacil.service.TelefoneService;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -27,9 +26,8 @@ public class Telefone {
 
 
     public void setTelefone(String telefone) {
-        String limpo = telefone.replaceAll("[^0-9]", "");
-        TelefoneService.numeroTelefoneValidar(limpo);
-        this.telefone = limpo;
+        // Apenas normaliza (mantém só dígitos). A validação de formato/DDD fica nos services.
+        this.telefone = (telefone == null) ? null : telefone.replaceAll("[^0-9]", "");
     }
 
 

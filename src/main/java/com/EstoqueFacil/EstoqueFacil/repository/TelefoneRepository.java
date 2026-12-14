@@ -14,7 +14,6 @@ public interface TelefoneRepository extends JpaRepository<Telefone,Integer> {
 
     boolean existsById(Integer id);
     Optional<Telefone> findById(int id);
-    Telefone deleteById(int id);
     List<Telefone> findAll();
     boolean existsByTelefone(String telefone);
 

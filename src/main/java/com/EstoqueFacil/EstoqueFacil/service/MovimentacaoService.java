@@ -9,7 +9,6 @@ import com.EstoqueFacil.EstoqueFacil.repository.MovimentacaoRepository;
 import com.EstoqueFacil.EstoqueFacil.utils.AuthUtil;
 import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
 import com.EstoqueFacil.EstoqueFacil.model.Movimentacao;
-import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -123,22 +122,9 @@ public class MovimentacaoService {
         return movimentacaoRepository.findById(id).orElseThrow(() -> new ObjetoNaoEncontrado("Nenhum movimento foi encontrado"));
     }
 
-    public List<Movimentacao> buscarPorDataMovimentacao(LocalDate dataMovimentacao){
+    public Movimentacao buscarPorDataMovimentacao(LocalDate dataMovimentacao){
         validarDataMovimentacao(dataMovimentacao);
-        List<Movimentacao> movimentacoes = movimentacaoRepository.findByDataMovimentacao(dataMovimentacao);
-        if (movimentacoes.isEmpty()) {
-            throw new ObjetoNaoEncontrado("Nenhuma movimentação foi encontrada.");
-        }
-        return movimentacoes;
-    }
-
-    private Movimentacao buscarUnicaPorDataMovimentacao(LocalDate dataMovimentacao) {
-        List<Movimentacao> movimentacoes = buscarPorDataMovimentacao(dataMovimentacao);
-        if (movimentacoes.size() > 1) {
-            throw new ErroDePreenchimentoInvalidoException("Existem " + movimentacoes.size()
-                    + " movimentações na data " + dataMovimentacao + ". Utilize a atualização por ID.");
-        }
-        return movimentacoes.get(0);
+        return  movimentacaoRepository.findByDataMovimentacao(dataMovimentacao).orElseThrow(() -> new ObjetoNaoEncontrado("Nenhuma movimentação foi encontrada."));
     }
 
     public List<Movimentacao> buscarTodasMovimentacoes() {
@@ -159,7 +145,7 @@ public class MovimentacaoService {
 
     public Movimentacao atualizarPorData(LocalDate dataMovimentacao, Movimentacao dadosAtualizados) {
 
-        Movimentacao movimentacaoNova = buscarUnicaPorDataMovimentacao(dataMovimentacao);
+        Movimentacao movimentacaoNova = buscarPorDataMovimentacao(dataMovimentacao);
 
         movimentacaoNova.setDataMovimentacao(dataMovimentacao);
         movimentacaoNova.setDescricao(dadosAtualizados.getDescricao());
@@ -167,14 +153,14 @@ public class MovimentacaoService {
 
         return movimentacaoRepository.save(movimentacaoNova);
 
+
     }
 
-    @Transactional
     public Movimentacao deletarMovimentacaoPorId(int id){
-        Movimentacao movimentacao = movimentacaoRepository.findById(id)
-                .orElseThrow(() -> new ObjetoNaoEncontrado("Não existe nenhuma movimentação com o id " + id));
-        movimentacaoRepository.delete(movimentacao);
-        return movimentacao;
+        if(!movimentacaoRepository.existsById(id)) {
+            throw new ObjetoNaoEncontrado("Não existe nenhuma movimentação com o id " + id);
+        }
+       return movimentacaoRepository.deleteById(id);
     }
 
     public void validarMovimentacao(Movimentacao movimentacao) {

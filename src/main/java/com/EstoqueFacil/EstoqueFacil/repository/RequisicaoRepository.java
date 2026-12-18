@@ -15,7 +15,7 @@ import java.util.Optional;
 @Repository
 public interface RequisicaoRepository extends JpaRepository<Requisicao, Integer> {
 
-  List<Requisicao> findByDataRequisicao(LocalDate dataRequisicao);
+  Optional<Requisicao> findByDataRequisicao(LocalDate dataRequisicao);
   boolean existsByCodigoRetirada(String codigoRetirada);
   long countByStatus(Status status);
 
@@ -43,9 +43,8 @@ public interface RequisicaoRepository extends JpaRepository<Requisicao, Integer>
           "LEFT JOIN FETCH r.produtos rp " +
           "LEFT JOIN FETCH rp.produto " +
           "WHERE r.funcionario = :funcionario " +
-          "AND r.status <> :status " +
+          "AND r.status <> 'PENDENTE' " +
           "ORDER BY r.dataRequisicao DESC")
-  List<Requisicao> findHistoricoByFuncionarioWithProdutos(@Param("funcionario") Funcionario funcionario,
-                                                                 @Param("status") Status status);
+  List<Requisicao> findHistoricoByFuncionarioWithProdutos(@Param("funcionario") Funcionario funcionario);
 
 }

@@ -5,7 +5,6 @@ import com.EstoqueFacil.EstoqueFacil.repository.TelefoneRepository;
 import com.EstoqueFacil.EstoqueFacil.model.Telefone;
 import com.EstoqueFacil.EstoqueFacil.exception.CampoPreenchimento;
 import com.EstoqueFacil.EstoqueFacil.exception.TelefoneInvalidoException;
-import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -65,12 +64,13 @@ public class TelefoneService {
         return telefoneRepository.save(telefoneNovo);
     }
 
-    @Transactional
     public Telefone deletarTelefonePorId(int id) {
-        Telefone telefone = telefoneRepository.findById(id)
-                .orElseThrow(() -> new ObjetoNaoEncontrado("Não foi encontrado nenhum telefone"));
-        telefoneRepository.delete(telefone);
-        return telefone;
+
+        if(!telefoneRepository.existsById(id)){
+            throw new ObjetoNaoEncontrado("Não foi encontrado nenhum telefone");
+        }
+
+        return telefoneRepository.deleteById(id);
     }
 
     public void validarTelefone(Telefone telefone) {

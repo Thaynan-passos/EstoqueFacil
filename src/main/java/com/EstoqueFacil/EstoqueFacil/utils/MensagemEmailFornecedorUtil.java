@@ -28,6 +28,9 @@ public class MensagemEmailFornecedorUtil {
     private String senha;
 
     public void enviarConfirmacaoFornecedor(String emailUsuario, String nomeUsuario) {
+        if (host == null || host.isBlank() || remetente == null || remetente.isBlank() || senha == null || senha.isBlank()) {
+            return;
+        }
 
         // Propriedades do Servidor SMTP
         Properties props = new Properties();
@@ -35,6 +38,9 @@ public class MensagemEmailFornecedorUtil {
         props.put("mail.smtp.port", port);
         props.put("mail.smtp.auth", "true");
         props.put("mail.smtp.starttls.enable", "true");
+        props.put("mail.smtp.connectiontimeout", "3000");
+        props.put("mail.smtp.timeout", "3000");
+        props.put("mail.smtp.writetimeout", "3000");
 
         //  Criar a Sessão de Autenticação
         Session session = Session.getInstance(props, new Authenticator() {

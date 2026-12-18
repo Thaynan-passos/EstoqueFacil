@@ -13,9 +13,10 @@ import java.util.Optional;
 public interface EnderecoRepository extends JpaRepository<Endereco,Integer> {
 
     Optional<Endereco> findById(Integer id);
+    Endereco deleteById(int id);
     List<Endereco> findAll();
     boolean existsById(Integer id);
     boolean existsByCep(String cep);
-    List<Endereco> findByCep(String cep);
+    Optional<Endereco> findByCep(String cep);
 }
 

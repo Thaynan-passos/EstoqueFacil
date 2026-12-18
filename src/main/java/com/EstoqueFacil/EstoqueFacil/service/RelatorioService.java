@@ -11,7 +11,6 @@ import java.util.Locale;
 
 
 import com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado;
-import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
@@ -391,22 +390,9 @@ public class RelatorioService {
         return relatorioRepository.findById(id).orElseThrow(() -> new ObjetoNaoEncontrado("Nenhum relatório foi encontrado"));
     }
 
-    public List<Relatorio> buscarPorDataEmissao(LocalDate dataEmissao){
+    public Relatorio buscarPorDataEmissao(LocalDate dataEmissao){
 
-        List<Relatorio> relatorios = relatorioRepository.findByDataEmissao(dataEmissao);
-        if (relatorios.isEmpty()) {
-            throw new ObjetoNaoEncontrado("Nenhum relatório foi encontrado.");
-        }
-        return relatorios;
-    }
-
-    private Relatorio buscarUnicoPorDataEmissao(LocalDate dataEmissao) {
-        List<Relatorio> relatorios = buscarPorDataEmissao(dataEmissao);
-        if (relatorios.size() > 1) {
-            throw new ErroDePreenchimentoInvalidoException("Existem " + relatorios.size()
-                    + " relatórios emitidos em " + dataEmissao + ". Utilize a atualização por ID.");
-        }
-        return relatorios.get(0);
+         return relatorioRepository.findByDataEmissao(dataEmissao).orElseThrow(() -> new ObjetoNaoEncontrado("Nenhum relatório foi encontrado."));
     }
 
     public List<Relatorio> buscarTodosRelatorios() {
@@ -416,7 +402,7 @@ public class RelatorioService {
 
     public Relatorio atualizarPorDataEmitida(LocalDate dataEmissao, Relatorio dadosAtualizados) {
 
-        Relatorio relatorioNovo = buscarUnicoPorDataEmissao(dataEmissao);
+        Relatorio relatorioNovo = buscarPorDataEmissao(dataEmissao);
 
         relatorioNovo.setDataFim(dadosAtualizados.getDataFim());
         relatorioNovo.setDescricao(dadosAtualizados.getDescricao());
@@ -424,7 +410,6 @@ public class RelatorioService {
         return relatorioRepository.save(relatorioNovo);
     }
 
-    @Transactional
     public Relatorio deletarRelatorioPorId(int id){
         if(!relatorioRepository.existsById(id)) {
             throw new ObjetoNaoEncontrado("Não existe nenhum relatório com o id " + id);

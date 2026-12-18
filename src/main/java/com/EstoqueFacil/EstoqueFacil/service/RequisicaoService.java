@@ -6,7 +6,6 @@ import com.EstoqueFacil.EstoqueFacil.repository.FuncionarioSetorRepository;
 import com.EstoqueFacil.EstoqueFacil.repository.ProdutoRepository;
 import com.EstoqueFacil.EstoqueFacil.repository.RequisicaoRepository;
 import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
-import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
@@ -140,22 +139,12 @@ public class RequisicaoService {
                                 "Nenhuma requisição foi encontrada."));
     }
 
-    public List<Requisicao> buscarPorDataRequisicao(LocalDate dataRequisicao) {
+    public Requisicao buscarPorDataRequisicao(LocalDate dataRequisicao) {
 
-        List<Requisicao> requisicoes = requisicaoRepository.findByDataRequisicao(dataRequisicao);
-        if (requisicoes.isEmpty()) {
-            throw new ObjetoNaoEncontrado("Nenhuma requisição foi encontrada.");
-        }
-        return requisicoes;
-    }
-
-    private Requisicao buscarUnicaPorDataRequisicao(LocalDate dataRequisicao) {
-        List<Requisicao> requisicoes = buscarPorDataRequisicao(dataRequisicao);
-        if (requisicoes.size() > 1) {
-            throw new ErroDePreenchimentoInvalidoException("Existem " + requisicoes.size()
-                    + " requisições na data " + dataRequisicao + ". Utilize a exclusão por ID.");
-        }
-        return requisicoes.get(0);
+        return requisicaoRepository.findByDataRequisicao(dataRequisicao)
+                .orElseThrow(() ->
+                        new ObjetoNaoEncontrado(
+                                "Nenhuma requisição foi encontrada."));
     }
 
     public List<Requisicao> buscarTodasRequisicoes() {
@@ -191,7 +180,7 @@ public class RequisicaoService {
     }
 
     public List<Requisicao> buscarHistoricoPorFuncionario(Funcionario funcionario) {
-        return requisicaoRepository.findHistoricoByFuncionarioWithProdutos(funcionario, Status.PENDENTE);
+        return requisicaoRepository.findHistoricoByFuncionarioWithProdutos(funcionario);
     }
 
     public List<Requisicao> buscarUltimas() {
@@ -267,16 +256,14 @@ public class RequisicaoService {
         throw new IllegalStateException("Não foi possível gerar um código de retirada único.");
     }
 
-    @Transactional
     public Requisicao deletarRequisicaoPorId(int id) {
         Requisicao requisicao = buscarPorId(id); // já lança exceção se não existir
         requisicaoRepository.deleteById(id);
         return requisicao;
     }
 
-    @Transactional
     public Requisicao deletarRequisicaoPorData(LocalDate dataRequisicao) {
-        Requisicao requisicao = buscarUnicaPorDataRequisicao(dataRequisicao); // já lança exceção se não existir
+        Requisicao requisicao = buscarPorDataRequisicao(dataRequisicao); // já lança exceção se não existir
         requisicaoRepository.delete(requisicao);
         return requisicao;
     }

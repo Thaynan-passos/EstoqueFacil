@@ -1,10 +1,10 @@
 package com.EstoqueFacil.EstoqueFacil.service;
 
+
 import com.EstoqueFacil.EstoqueFacil.exception.ObjetoNaoEncontrado;
 import com.EstoqueFacil.EstoqueFacil.repository.EnderecoRepository;
 import com.EstoqueFacil.EstoqueFacil.model.Endereco;
 import com.EstoqueFacil.EstoqueFacil.exception.ErroDePreenchimentoInvalidoException;
-import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -31,10 +31,12 @@ public class EnderecoService {
 
     public static void cepValidar(String cep){
 
+
         //exatos 8 dígitos
         if(!cep.trim().matches("^\\d{5}-\\d{3}$|^\\d{8}$")){
             throw new ErroDePreenchimentoInvalidoException("\nO CEP deve conter exatamente 8 números");
         }
+
 
     }
 
@@ -72,21 +74,8 @@ public class EnderecoService {
         return enderecoRepository.findById(id).orElseThrow(() -> new ObjetoNaoEncontrado("Nenhum endereço foi encontrado"));
     }
 
-    public List<Endereco> buscarPorCep(String cep) {
-        List<Endereco> enderecos = enderecoRepository.findByCep(cep);
-        if (enderecos.isEmpty()) {
-            throw new ObjetoNaoEncontrado("Não foi possível achar nenhum endereço ligado a esse cep");
-        }
-        return enderecos;
-    }
-
-    private Endereco buscarUnicoPorCep(String cep) {
-        List<Endereco> enderecos = buscarPorCep(cep);
-        if (enderecos.size() > 1) {
-            throw new ErroDePreenchimentoInvalidoException("Existem " + enderecos.size()
-                    + " endereços com o CEP " + cep + ". Utilize a atualização por ID.");
-        }
-        return enderecos.get(0);
+    public Endereco buscarPorCep(String cep) {
+        return enderecoRepository.findByCep(cep).orElseThrow(() -> new ObjetoNaoEncontrado("Não foi possível achar nenhum endereço ligado a esse cep"));
     }
 
     public List<Endereco> buscarTodosEnderecos() {
@@ -96,7 +85,7 @@ public class EnderecoService {
 
     public Endereco atualizarEnderecoPorCep(String cep, Endereco dadosAtualizados) {
 
-        Endereco enderecoAtualizado = buscarUnicoPorCep(cep);
+        Endereco enderecoAtualizado = buscarPorCep(cep);
 
         enderecoAtualizado.setBairro(dadosAtualizados.getBairro());
         enderecoAtualizado.setCidade(dadosAtualizados.getCidade());
@@ -115,16 +104,17 @@ public class EnderecoService {
         enderecoAtualizado.setEstado(dadosAtualizados.getEstado());
         enderecoAtualizado.setNumeroCasa(dadosAtualizados.getNumeroCasa());
 
+
         return enderecoRepository.save( enderecoAtualizado);
 
     }
 
-    @Transactional
     public Endereco deletarPorId(int id) {
-        Endereco endereco = enderecoRepository.findById(id)
-                .orElseThrow(() -> new ObjetoNaoEncontrado("Não foi encontrado nenhum endereço"));
-        enderecoRepository.delete(endereco);
-        return endereco;
+
+      if(!enderecoRepository.existsById(id)){
+          throw new ObjetoNaoEncontrado("Não foi encontrado nenhum endereço");
+      }
+     return  enderecoRepository.deleteById(id);
     }
 
     public void validarEndereco(Endereco endereco) {
@@ -136,5 +126,6 @@ public class EnderecoService {
         estadoValidar(endereco.getEstado());
 
     }
+
 
 }

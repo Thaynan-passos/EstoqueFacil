@@ -20,18 +20,44 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     env:
-      DB_HOST: ${{ vars['DB_HOST'] }}
-      DB_PORT: ${{ vars['DB_PORT'] }}
-      DB_NAME: ${{ vars['DB_NAME'] }}
-      DB_USER: ${{ vars['DB_USER'] }}
-      DB_PASSWORD: ${{ secrets['DB_PASSWORD'] }}
-      DB_SSL_MODE: ${{ vars['DB_SSL_MODE'] }}
-      PORT: ${{ vars['PORT'] }}
-      APP_DOMAIN: ${{ vars['APP_DOMAIN'] }}
-      MAIL_HOST: ${{ vars['MAIL_HOST'] }}
-      MAIL_PORT: ${{ vars['MAIL_PORT'] }}
-      MAIL_USERNAME: ${{ secrets['MAIL_USERNAME'] }}
-      MAIL_PASSWORD: ${{ secrets['MAIL_PASSWORD'] }}
+      DB_HOST: ${{ vars['DB_HOST'] || 'db' }}
+      DB_PORT: ${{ vars['DB_PORT'] || '5432' }}
+      DB_NAME: ${{ vars['DB_NAME'] || 'estoquefacil' }}
+      DB_USER: ${{ vars['DB_USER'] || 'estoquefacil' }}
+      DB_PASSWORD: ${{ secrets['DB_PASSWORD'] || 'ci-fake-db-password' }}
+      DB_SSL_MODE: ${{ vars['DB_SSL_MODE'] || 'prefer' }}
+      PORT: ${{ vars['PORT'] || '8080' }}
+      APP_DOMAIN: ${{ vars['APP_DOMAIN'] || ':80' }}
+      MAIL_HOST: ${{ vars['MAIL_HOST'] || '' }}
+      MAIL_PORT: ${{ vars['MAIL_PORT'] || '587' }}
+      MAIL_USERNAME: ${{ secrets['MAIL_USERNAME'] || '' }}
+      MAIL_PASSWORD: ${{ secrets['MAIL_PASSWORD'] || '' }}
+      NODE_PORT: ${{ vars['NODE_PORT'] || '8081' }}
+      CLUSTER_ENABLED: ${{ vars['CLUSTER_ENABLED'] || 'false' }}
+      CLUSTER_NODE_ID: ${{ vars['CLUSTER_NODE_ID'] || '1' }}
+      CLUSTER_NODE_NAME: ${{ vars['CLUSTER_NODE_NAME'] || 'NODE-01' }}
+      CLUSTER_SELF_URL: ${{ vars['CLUSTER_SELF_URL'] || 'http://localhost:8081' }}
+      CLUSTER_TOTAL_NODES: ${{ vars['CLUSTER_TOTAL_NODES'] || '3' }}
+      CLUSTER_PEERS: ${{ vars['CLUSTER_PEERS'] || '' }}
+      CLUSTER_SYNC_SECRET: ${{ secrets['CLUSTER_SYNC_SECRET'] || 'ci-fake-cluster-secret' }}
+      CLUSTER_QUORUM_ENABLED: ${{ vars['CLUSTER_QUORUM_ENABLED'] || 'false' }}
+      CLUSTER_SEED_ENABLED: ${{ vars['CLUSTER_SEED_ENABLED'] || 'true' }}
+      CLUSTER_SYNC_INTERVAL_MS: ${{ vars['CLUSTER_SYNC_INTERVAL_MS'] || '3000' }}
+      CLUSTER_HTTP_TIMEOUT_MS: ${{ vars['CLUSTER_HTTP_TIMEOUT_MS'] || '2000' }}
+      CLUSTER_BATCH_SIZE: ${{ vars['CLUSTER_BATCH_SIZE'] || '200' }}
+      CLUSTER_HEARTBEAT_INTERVAL_MS: ${{ vars['CLUSTER_HEARTBEAT_INTERVAL_MS'] || '1000' }}
+      CLUSTER_ELECTION_TIMEOUT_MIN_MS: ${{ vars['CLUSTER_ELECTION_TIMEOUT_MIN_MS'] || '2500' }}
+      CLUSTER_ELECTION_TIMEOUT_MAX_MS: ${{ vars['CLUSTER_ELECTION_TIMEOUT_MAX_MS'] || '4500' }}
+      CLUSTER_REPLICATION_TIMEOUT_MS: ${{ vars['CLUSTER_REPLICATION_TIMEOUT_MS'] || '3000' }}
+      JWT_SECRET: ${{ secrets['JWT_SECRET'] || 'ci-fake-jwt-secret-value-with-at-least-32-bytes' }}
+      CORS_ALLOWED_ORIGINS: ${{ vars['CORS_ALLOWED_ORIGINS'] || '*' }}
+      FRONTEND_NODES: ${{ vars['FRONTEND_NODES'] || 'NGINX-LB=/' }}
+      FRONTEND_HEALTH_INTERVAL_MS: ${{ vars['FRONTEND_HEALTH_INTERVAL_MS'] || '3000' }}
+      FRONTEND_REQUEST_TIMEOUT_MS: ${{ vars['FRONTEND_REQUEST_TIMEOUT_MS'] || '5000' }}
+      LB_PORT: ${{ vars['LB_PORT'] || '8080' }}
+      LB_ALGORITHM: ${{ vars['LB_ALGORITHM'] || 'least_conn' }}
+      LB_MAX_FAILS: ${{ vars['LB_MAX_FAILS'] || '3' }}
+      LB_FAIL_TIMEOUT: ${{ vars['LB_FAIL_TIMEOUT'] || '15s' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -51,16 +77,33 @@ jobs:
           MAIL_PORT=${MAIL_PORT}
           MAIL_USERNAME=${MAIL_USERNAME}
           MAIL_PASSWORD=${MAIL_PASSWORD}
+          NODE_PORT=${NODE_PORT}
+          CLUSTER_ENABLED=${CLUSTER_ENABLED}
+          CLUSTER_NODE_ID=${CLUSTER_NODE_ID}
+          CLUSTER_NODE_NAME=${CLUSTER_NODE_NAME}
+          CLUSTER_SELF_URL=${CLUSTER_SELF_URL}
+          CLUSTER_TOTAL_NODES=${CLUSTER_TOTAL_NODES}
+          CLUSTER_PEERS=${CLUSTER_PEERS}
+          CLUSTER_SYNC_SECRET=${CLUSTER_SYNC_SECRET}
+          CLUSTER_QUORUM_ENABLED=${CLUSTER_QUORUM_ENABLED}
+          CLUSTER_SEED_ENABLED=${CLUSTER_SEED_ENABLED}
+          CLUSTER_SYNC_INTERVAL_MS=${CLUSTER_SYNC_INTERVAL_MS}
+          CLUSTER_HTTP_TIMEOUT_MS=${CLUSTER_HTTP_TIMEOUT_MS}
+          CLUSTER_BATCH_SIZE=${CLUSTER_BATCH_SIZE}
+          CLUSTER_HEARTBEAT_INTERVAL_MS=${CLUSTER_HEARTBEAT_INTERVAL_MS}
+          CLUSTER_ELECTION_TIMEOUT_MIN_MS=${CLUSTER_ELECTION_TIMEOUT_MIN_MS}
+          CLUSTER_ELECTION_TIMEOUT_MAX_MS=${CLUSTER_ELECTION_TIMEOUT_MAX_MS}
+          CLUSTER_REPLICATION_TIMEOUT_MS=${CLUSTER_REPLICATION_TIMEOUT_MS}
+          JWT_SECRET=${JWT_SECRET}
+          CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS}
+          FRONTEND_NODES=${FRONTEND_NODES}
+          FRONTEND_HEALTH_INTERVAL_MS=${FRONTEND_HEALTH_INTERVAL_MS}
+          FRONTEND_REQUEST_TIMEOUT_MS=${FRONTEND_REQUEST_TIMEOUT_MS}
+          LB_PORT=${LB_PORT}
+          LB_ALGORITHM=${LB_ALGORITHM}
+          LB_MAX_FAILS=${LB_MAX_FAILS}
+          LB_FAIL_TIMEOUT=${LB_FAIL_TIMEOUT}
           EOF
-
-      - name: Validate required GitHub settings
-        run: |
-          for name in DB_HOST DB_PORT DB_NAME DB_USER DB_PASSWORD; do
-            if [ -z "${!name}" ]; then
-              echo "GitHub Variable or Secret is missing: ${name}"
-              exit 1
-            fi
-          done
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3

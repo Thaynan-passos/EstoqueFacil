@@ -147,9 +147,80 @@ class ClusterSyncUnitTest {
         assertEquals(2L, healthy.getDetails().get("onlinePeers"));
     }
 
+    @Test
+    void deveValidarPropriedadesDeExpurgoDoCluster() {
+        ClusterProperties retencaoInvalida = new ClusterProperties();
+        retencaoInvalida.setEnabled(true);
+        retencaoInvalida.setNodeId(1);
+        retencaoInvalida.setTotalNodes(3);
+        retencaoInvalida.setSyncSecret("segredo-forte");
+        retencaoInvalida.setPurgeRetentionDays(0);
+        assertThrows(IllegalStateException.class, retencaoInvalida::validate);
+
+        ClusterProperties intervaloInvalido = new ClusterProperties();
+        intervaloInvalido.setEnabled(true);
+        intervaloInvalido.setNodeId(1);
+        intervaloInvalido.setTotalNodes(3);
+        intervaloInvalido.setSyncSecret("segredo-forte");
+        intervaloInvalido.setPurgeIntervalMs(59_999L);
+        assertThrows(IllegalStateException.class, intervaloInvalido::validate);
+    }
+
+    @Test
+    void deveExecutarCicloDeExpurgoApenasQuandoHabilitado() {
+        StubClusterEventRepository repo = new StubClusterEventRepository();
+        ClusterProperties props = new ClusterProperties();
+        props.setPurgeRetentionDays(15);
+
+        ClusterSyncScheduler scheduler = new ClusterSyncScheduler(props, null, repo);
+
+        props.setEnabled(false);
+        props.setPurgeEnabled(true);
+        scheduler.runPurgeCycle();
+        assertEquals(0, repo.calls);
+
+        props.setEnabled(true);
+        props.setPurgeEnabled(false);
+        scheduler.runPurgeCycle();
+        assertEquals(0, repo.calls);
+
+        props.setEnabled(true);
+        props.setPurgeEnabled(true);
+        scheduler.runPurgeCycle();
+        assertEquals(1, repo.calls);
+        assertEquals(15, repo.lastRetentionDays);
+
+        ClusterEventRepository realRepo = new ClusterEventRepository(
+                null,
+                org.mockito.Mockito.mock(org.springframework.transaction.PlatformTransactionManager.class),
+                props
+        );
+        assertThrows(IllegalArgumentException.class, () -> realRepo.purgeOldEvents(0));
+    }
+
     private static void assertNotNullAuth() {
         var auth = SecurityContextHolder.getContext().getAuthentication();
         assertTrue(auth != null && auth.isAuthenticated());
+    }
+
+    private static final class StubClusterEventRepository extends ClusterEventRepository {
+        int calls = 0;
+        int lastRetentionDays = -1;
+
+        StubClusterEventRepository() {
+            super(
+                    null,
+                    org.mockito.Mockito.mock(org.springframework.transaction.PlatformTransactionManager.class),
+                    new ClusterProperties()
+            );
+        }
+
+        @Override
+        public long purgeOldEvents(int retentionDays) {
+            calls++;
+            lastRetentionDays = retentionDays;
+            return 3L;
+        }
     }
 
     private static final class StubClusterSyncService extends ClusterSyncService {

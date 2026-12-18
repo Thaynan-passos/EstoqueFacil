@@ -189,6 +189,132 @@ public class ClusterEventRepository {
     }
 
     /**
+     * Retorna o maior sequence originado localmente por este nó.
+     */
+    public long getLocalOriginSeq() {
+        List<Long> rows = jdbcTemplate.query(
+                "SELECT last_applied_seq FROM public.sync_node_cursor WHERE origin_node = ?",
+                (rs, rowNum) -> rs.getLong("last_applied_seq"),
+                properties.getNodeId()
+        );
+        return rows.isEmpty() ? 0L : rows.getFirst();
+    }
+
+    /**
+     * Retorna a soma dos cursores de log aplicados neste nó para comparação de atualização em eleições Raft.
+     */
+    public long getTotalLogSeq() {
+        Long sum = jdbcTemplate.queryForObject(
+                "SELECT COALESCE(SUM(last_applied_seq), 0) FROM public.sync_node_cursor",
+                Long.class
+        );
+        return sum == null ? 0L : sum;
+    }
+
+    /**
+     * Busca eventos originados neste nó após determinado sequence para replicação imediata pelo líder.
+     */
+    public List<SyncEventDto> findLocalEventsAfter(long afterSeq, int limit) {
+        int safeLimit = Math.min(Math.max(1, limit), ClusterConstants.MAX_BATCH_SIZE);
+        return jdbcTemplate.query(
+                "SELECT origin_node, origin_seq, tx_id, table_name, operation, row_key, row_data::text AS row_data_json, occurred_at " +
+                        "FROM public.sync_event WHERE origin_node = ? AND origin_seq > ? ORDER BY origin_seq ASC LIMIT ?",
+                (rs, rowNum) -> new SyncEventDto(
+                        rs.getInt("origin_node"),
+                        rs.getLong("origin_seq"),
+                        rs.getLong("tx_id"),
+                        rs.getString("table_name"),
+                        rs.getString("operation"),
+                        rs.getString("row_key"),
+                        rs.getString("row_data_json"),
+                        rs.getTimestamp("occurred_at").toInstant()
+                ),
+                properties.getNodeId(),
+                afterSeq,
+                safeLimit
+        );
+    }
+
+    /**
+     * Verifica rapidamente se o banco de dados local está acessível (timeout rápido para health-check).
+     */
+    public boolean isDatabaseHealthy() {
+        try {
+            var future = java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+                Integer one = jdbcTemplate.queryForObject("SELECT 1", Integer.class);
+                return one != null && one == 1;
+            });
+            return Boolean.TRUE.equals(future.get(1200, java.util.concurrent.TimeUnit.MILLISECONDS));
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
+    /**
+     * Registra uma execução de backup na tabela de auditoria.
+     */
+    public void recordBackupLog(int nodeId, String backupFile, String backupType, long sizeBytes, String sha256, String status, String details) {
+        jdbcTemplate.update(
+                """
+                INSERT INTO public.cluster_backup_log (node_id, backup_file, backup_type, size_bytes, sha256, status, details)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                nodeId, backupFile, backupType, sizeBytes, sha256, status, details
+        );
+    }
+
+    /**
+     * Lista os registros de backup mais recentes.
+     */
+    public List<Map<String, Object>> findRecentBackups(int limit) {
+        int safeLimit = Math.min(Math.max(1, limit), 50);
+        return jdbcTemplate.queryForList(
+                """
+                SELECT id, node_id, backup_file, backup_type, size_bytes, sha256, status, details, created_at
+                FROM public.cluster_backup_log
+                ORDER BY created_at DESC, id DESC
+                LIMIT ?
+                """,
+                safeLimit
+        );
+    }
+
+    /**
+     * Remove eventos antigos da {@code sync_event} que já foram aplicados localmente
+     * e cuja data de ocorrência é anterior à janela de retenção configurada.
+     *
+     * <p>Um evento é elegível para expurgo quando:</p>
+     * <ol>
+     *   <li>Sua {@code occurred_at} é mais antiga que {@code retentionDays} dias.</li>
+     *   <li>O nó local já registrou a aplicação até o {@code origin_seq} desse evento
+     *       em {@code sync_node_cursor}.</li>
+     * </ol>
+     *
+     * <p>Nota: {@code sync_node_cursor} armazena apenas o cursor do nó local por
+     * {@code origin_node}; portanto, a janela {@code retentionDays} define o tempo
+     * máximo que um peer pode permanecer offline sem perder eventos no expurgo.</p>
+     *
+     * @param retentionDays janela mínima de retenção em dias (>= 1)
+     * @return quantidade de linhas removidas
+     */
+    public long purgeOldEvents(int retentionDays) {
+        if (retentionDays < 1) {
+            throw new IllegalArgumentException("retentionDays deve ser maior ou igual a 1.");
+        }
+        String sql = """
+                DELETE FROM public.sync_event e
+                WHERE e.occurred_at < (NOW() - make_interval(days => ?))
+                  AND EXISTS (
+                      SELECT 1
+                      FROM public.sync_node_cursor c
+                      WHERE c.origin_node = e.origin_node
+                        AND e.origin_seq <= c.last_applied_seq
+                  )
+                """;
+        return jdbcTemplate.update(sql, retentionDays);
+    }
+
+    /**
      * Limpa o cache de metadados das tabelas (útil caso haja alteração de esquema em testes).
      */
     public void clearMetadataCache() {

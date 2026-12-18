@@ -123,6 +123,29 @@ public class ClusterDatabaseBootstrap implements ApplicationRunner {
                     detected_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
                 )
                 """);
+
+        jdbcTemplate.execute("""
+                CREATE TABLE IF NOT EXISTS public.cluster_raft_state (
+                    node_id INTEGER PRIMARY KEY,
+                    current_term BIGINT NOT NULL DEFAULT 0,
+                    voted_for INTEGER,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
+                )
+                """);
+
+        jdbcTemplate.execute("""
+                CREATE TABLE IF NOT EXISTS public.cluster_backup_log (
+                    id BIGSERIAL PRIMARY KEY,
+                    node_id INTEGER NOT NULL,
+                    backup_file VARCHAR(255) NOT NULL,
+                    backup_type VARCHAR(32) NOT NULL,
+                    size_bytes BIGINT NOT NULL DEFAULT 0,
+                    sha256 VARCHAR(64),
+                    status VARCHAR(32) NOT NULL,
+                    details TEXT,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
+                )
+                """);
     }
 
     private void createTriggerFunction(JdbcTemplate jdbcTemplate) {

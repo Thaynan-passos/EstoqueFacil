@@ -365,9 +365,9 @@ Este projeto foi desenvolvido como trabalho acadêmico para a matéria de Análi
 Projeto para o Instituto Federal De Pernambuco (IFPE - Campus Paulista).
 
 
-# Desenvolvido por: Gabriel Veríssimo e Thaynan Passos
+# Desenvolvido por: Gabriel Veríssimo, Lucas Leandro e Matheus de Morais, Ronaldo Cesar e Thaynan Passos.
 
- Github dos desenvolvedores: GabVr e Thaynan-Passos 
+ Github dos desenvolvedores: GabVr, Lucas5812, Arkmetris, odlaanoR e Thaynan-Passos.
 
  Link pro GitHub de GabVr: https://github.com/GabVr
 

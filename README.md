@@ -480,10 +480,6 @@ Projeto para o Instituto Federal De Pernambuco (IFPE - Campus Paulista).
 
  Github dos desenvolvedores: GabVr, Lucas5812, Arkmetris, odlaanoR e Thaynan-Passos.
 
- Link pro GitHub de GabVr: https://github.com/GabVr
-
- Link pro GitHub de Thaynan-Passos:  https://github.com/Thaynan-passos
-
 ---
 
 **Versão:** 0.0.1-SNAPSHOT  

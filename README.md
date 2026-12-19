@@ -15,6 +15,42 @@ Sistema de Gerenciamento de Estoque desenvolvido como Projeto de Avaliação Pro
 
 ---
 
+## 🏗️ Arquitetura
+
+O EstoqueFacil é uma aplicação **Spring Boot em camadas** (controller → service → repository → PostgreSQL). Em Docker, a interface web roda em um container próprio, separada do backend, e um **Nginx** fica na frente como balanceador e proxy reverso. O backend continua sendo uma única aplicação (um só deploy, um só banco por instância); a distribuição é feita por **réplicas dessa aplicação** no modo cluster.
+
+### Execução com Docker Compose (máquina única)
+
+```mermaid
+flowchart LR
+    U["Navegador"] -->|"LB_PORT 8080"| LB["nginx-lb<br/>balanceador e proxy reverso"]
+    LB -->|"frontend:80"| FE["frontend<br/>interface web"]
+    LB -->|"backend-1:8080"| BE["backend-1<br/>Spring Boot (telas, API JWT, cluster)"]
+    BE -->|"JDBC 5432"| DB[("db<br/>PostgreSQL 17")]
+    U -.->|"NODE_PORT 8081 (acesso direto)"| BE
+```
+
+Os containers ficam em duas redes Docker: `frontend-net` (frontend e nginx-lb) e `backend-net` (db, backend-1 e nginx-lb). O `nginx-lb` é o único que participa das duas.
+
+### Cluster Multi-Master (3 máquinas)
+
+```mermaid
+flowchart LR
+    LB["Nginx / ALB"] --> N1["Nó 1<br/>EstoqueFacil"]
+    LB --> N2["Nó 2<br/>EstoqueFacil"]
+    LB --> N3["Nó 3<br/>EstoqueFacil"]
+    N1 --- DB1[("PostgreSQL 1")]
+    N2 --- DB2[("PostgreSQL 2")]
+    N3 --- DB3[("PostgreSQL 3")]
+    N1 <-->|"sincronização"| N2
+    N2 <-->|"sincronização"| N3
+    N1 <-->|"sincronização"| N3
+```
+
+Cada nó tem seu próprio PostgreSQL e troca eventos de alteração com os outros dois por endpoints internos (`/internal/**`), protegidos por um segredo compartilhado (`CLUSTER_SYNC_SECRET`).
+
+---
+
 ## 🛠️ Tecnologias
 
 | Tecnologia | Versão | Descrição |
@@ -25,6 +61,10 @@ Sistema de Gerenciamento de Estoque desenvolvido como Projeto de Avaliação Pro
 | **Thymeleaf** | - | Template engine para views |
 | **Jakarta Mail** | - | Envio de emails |
 | **Maven** | - | Gerenciador de dependências |
+| **Spring Security + JWT** | - | Login por sessão nas telas e API stateless com token JWT |
+| **Flyway** | - | Migrações versionadas do banco de dados |
+| **Docker / Docker Compose** | - | Execução em containers (banco, backend, frontend e balanceador) |
+| **Nginx** | - | Balanceador de carga e proxy reverso |
 
 ---
 
@@ -36,14 +76,17 @@ EstoqueFacil/
 │   ├── main/
 │   │   ├── java/com/EstoqueFacil/EstoqueFacil/
 │   │   │   ├── model/              # Entidades JPA (Produto, Funcionario, etc)
-│   │   │   ├── controller/         # Controllers Spring MVC
+│   │   │   ├── controller/         # Controllers Spring MVC e REST
 │   │   │   ├── service/            # Lógica de negócio
 │   │   │   ├── repository/         # Acesso a dados (JPA)
-│   │   │   ├── utils/              # Utilitários e helpers
-│   │   │   ├── exceptions/         # Exceções customizadas
+│   │   │   ├── cluster/            # Cluster multi-master (replicação, health, agendador)
+│   │   │   ├── security/           # Autenticação JWT (filtro e serviço de token)
+│   │   │   ├── utils/              # SecurityConfig, e-mails e helpers
+│   │   │   ├── exception/          # Exceções customizadas
 │   │   │   └── EstoqueFacilApplication.java
 │   │   └── resources/
 │   │       ├── application.properties   # Configurações Spring
+│   │       ├── db/migration/            # Migrações Flyway (V1__baseline, V2__cluster_tables)
 │   │       ├── static/css/              # Estilos CSS
 │   │       └── templates/               # Páginas HTML Thymeleaf
 │   │           ├── login.html
@@ -52,12 +95,28 @@ EstoqueFacil/
 │   │           ├── telas-funcionario/   # Views do funcionário
 │   │           └── telas-gerente/       # Views do gerente
 │   └── test/
-│       └── java/                    # Testes unitários
+│       └── java/                    # Testes unitários e de integração
+├── frontend/                        # Interface web em container próprio
+├── nginx/                           # Balanceador / proxy reverso em container próprio
+├── docs/                            # Guias do cluster e de deploy na AWS
+│   ├── CLUSTER-MULTI-MASTER.md
+│   ├── DEPLOY-AWS.md
+│   └── DEPLOY-AWS-CLUSTER.md
 ├── sql/
 │   └── EstoqueFacil.sql            # Script SQL do banco
+├── certs/                           # Certificados de CA opcionais usados no build da imagem
+├── .github/workflows/               # Teste automatizado do Docker Compose
+├── Dockerfile                       # Imagem do backend
+├── docker-compose.yml               # Máquina única: db + backend + frontend + nginx-lb
+├── docker-compose.cluster-test.yml  # Cluster de 3 nós para teste local
+├── docker-compose.aws.yml           # Deploy AWS em instância única (Caddy + HTTPS)
+├── docker-compose.aws-cluster.yml   # Deploy AWS com 3 instâncias
+├── .env.example                     # Modelo de variáveis de ambiente
 ├── pom.xml                          # Configuração Maven
 ├── mvnw / mvnw.cmd                 # Maven wrapper
-└── run-app.ps1                     # Script para iniciar a aplicação
+├── run-app.ps1                     # Script para iniciar a aplicação
+├── criar-gerente.ps1 / .sh         # Cria o gerente inicial de forma interativa
+└── rebuild.ps1                     # Reconstrói o projeto e os containers (Windows)
 
 ```
 
@@ -76,6 +135,8 @@ EstoqueFacil/
 - **Setor** - Setores da empresa para alocação de funcionários
 - **Endereco** - Informações de endereço compartilhadas
 - **Relatorio** - Relatórios gerados do sistema
+- **Telefone** - Telefones de funcionários e fornecedores
+- **PasswordResetToken** - Tokens de recuperação de senha (armazenados como hash)
 
 ---
 
@@ -137,6 +198,7 @@ Copy-Item .env.example .env
 
 As variáveis incluem conexão PostgreSQL, SMTP, `JWT_SECRET` e, opcionalmente, configuração do cluster multi-master. `DB_PASSWORD` e `JWT_SECRET` são obrigatórios; a chave JWT deve ter pelo menos 32 bytes e ser a mesma em todas as instâncias.
 Não é mais necessário informar dados de gerente ou setores no arquivo `.env`.
+O modelo `.env.example` ainda não traz a linha do JWT: adicione `JWT_SECRET=<chave>` ao seu `.env` (o Docker Compose não inicia sem ela).
 
 Gere os segredos antes de iniciar. No PowerShell:
 
@@ -159,9 +221,9 @@ Após iniciar o banco de dados (ou subir os containers com `docker compose up --
 .\criar-gerente.ps1
 ```
 
-O script solicita os dados do gerente no terminal (com máscara de senha), valida CPF/e-mail/senha forte com as regras do sistema e grava a senha com hash BCrypt.
+O script solicita os dados do gerente no terminal (com máscara de senha), valida CPF/e-mail/senha forte com as regras do sistema e grava a senha com hash BCrypt. Em Docker, ele detecta sozinho o serviço do backend (`backend-1`, ou `app-1`/`app` em arranjos antigos).
 
-Em seguida, faça login em `http://localhost:8080/login` com o gerente criado e acesse **Gerenciar Setores** (`/gerenciar-setores`) no menu lateral para cadastrar setores manualmente ou gerar os setores padrão (Gerência, Almoxarifado e Financeiro) com um clique.
+Em seguida, faça login em `http://localhost:8080/login` com o gerente criado e acesse **Gerenciar Setores** (`/gerenciar-setores`) no menu lateral para cadastrar setores manualmente ou gerar os setores padrão (Gerência, Almoxarifado e Financeiro) com um clique. Ao cadastrar um setor manualmente o tipo é opcional: além de Gerência, Almoxarifado e Financeiro existem os tipos Operacional e Administrativo, e **Geral / Padrão** é usado quando nenhum tipo é escolhido.
 
 ### 4. Compilar a aplicação (Somente Execução Local)
 
@@ -175,6 +237,27 @@ Em seguida, faça login em `http://localhost:8080/login` com o gerente criado e 
 ```bash
 docker compose up --build
 ```
+
+O Compose sobe quatro containers:
+
+| Serviço | Função | Porta no host |
+|---------|--------|---------------|
+| `db` | PostgreSQL 17 (volume `pg_data`) | - |
+| `backend-1` | Aplicação Spring Boot | `NODE_PORT` (padrão 8081) |
+| `frontend` | Interface web | - |
+| `nginx-lb` | Balanceador e proxy reverso | `LB_PORT` (padrão 8080) |
+
+O `nginx-lb` só inicia depois que o `backend-1` e o `frontend` estiverem saudáveis. O primeiro build pode demorar alguns minutos.
+
+#### Cluster de 3 nós na mesma máquina (teste)
+
+```bash
+docker compose -f docker-compose.cluster-test.yml up --build
+```
+
+Sobe três nós (`app-1`, `app-2`, `app-3`), cada um com seu PostgreSQL, atrás do mesmo balanceador.
+
+No Windows, o script `.\rebuild.ps1` reconstrói o projeto e os containers em etapas e acompanha os logs.
 
 ### Execução Local
 
@@ -196,6 +279,8 @@ docker compose up --build
 java -jar target/EstoqueFacil-0.0.1-SNAPSHOT.jar
 ```
 
+Em Docker, acesse pelo balanceador em `http://localhost:8080` (`LB_PORT`). O backend também fica exposto diretamente em `http://localhost:8081` (`NODE_PORT`).
+
 #### **A aplicação estará disponível em: http://localhost:8080**
 
 ---
@@ -209,6 +294,12 @@ O sistema possui três níveis de cargo:
 | **GERENTE** | Acesso total - Gerencia funcionários, fornecedores, relatórios e análises |
 | **FINANCEIRO** | Gerencia entrada de materiais, requisições e relatórios financeiros |
 | **ALMOXARIFADO** | Controle de estoque - Entrada/saída de materiais e movimentação |
+
+O backend usa três cadeias de segurança:
+
+- **Telas (Thymeleaf):** login por CPF e senha, com sessão e proteção CSRF.
+- **API (`/api/auth/**`, `/api/v1/**`, `/api/dashboard/**`, `/api/cluster/**`):** stateless, com token **JWT** (Bearer) e as mesmas regras de cargo.
+- **Cluster (`/internal/**`):** acessível apenas pelos outros nós, com segredo compartilhado.
 
 ---
 
@@ -243,8 +334,16 @@ O sistema possui três níveis de cargo:
 ### Gerenciamento de Dados
 - ✅ Cadastro de funcionários
 - ✅ Cadastro de fornecedores
-- ✅ Gestão de setores
+- ✅ Gestão de setores (Gerência, Almoxarifado, Financeiro, Operacional, Administrativo e Geral/Padrão)
 - ✅ Endereços
+
+### Distribuição e Alta Disponibilidade
+- ✅ Cluster Multi-Master peer-to-peer com até 3 nós, cada um com seu PostgreSQL, sincronizados automaticamente (`CLUSTER_ENABLED=true`)
+- ✅ Tolerância a falhas: o nó que cair volta e se sincroniza sozinho (cenários descritos em `docs/CLUSTER-MULTI-MASTER.md`)
+- ✅ Eleição de líder e modo quórum configuráveis (`CLUSTER_QUORUM_ENABLED`, heartbeat e timeouts)
+- ✅ Balanceamento de carga e proxy reverso com Nginx
+- ✅ Expurgo automático de eventos antigos de sincronização (30 dias por padrão) e pasta de backup configurável
+- ✅ Deploy na AWS em instância única ou com 3 instâncias
 
 ---
 
@@ -257,6 +356,7 @@ O projeto implementa validações robustas:
 - **TelefoneInvalidoException** - Telefone inválido (11 dígitos)
 - **ValorEquivocado** - Valores inconsistentes
 - **ObjetoNaoEncontrado** - Recurso não encontrado
+- Endereço - CEP precisa ter 8 dígitos
 
 ---
 
@@ -298,17 +398,24 @@ Os estilos CSS estão organizados por funcionalidade:
 ./mvnw clean install -DskipTests
 ```
 
+### Reconstruir projeto e containers (Windows)
+```powershell
+.\rebuild.ps1
+```
+
 ---
 
 ## 🔄 Endpoints Principais (Exemplos)
 
 ```
 GET  /login                    - Página de login
-GET  /dashboard                - Dashboard principal
-GET  /produtos                 - Listar produtos
-POST /produtos                 - Criar novo produto
-GET  /requisicoes              - Listar requisições
-GET  /relatorios               - Gerar relatórios
+GET  /gerenciar-setores        - Gestão de setores (gerente)
+GET  /requisicao               - Requisições
+GET  /api/cluster/status       - Estado do cluster (gerente, JWT)
+GET  /actuator/health          - Saúde da aplicação (usado pelos healthchecks)
+     /api/auth/**              - Autenticação da API (JWT)
+     /api/v1/**                - API REST protegida por JWT
+     /internal/**              - Sincronização entre nós do cluster (uso interno)
 ```
 
 ---
@@ -316,6 +423,7 @@ GET  /relatorios               - Gerar relatórios
 ## 🛡️ Segurança
 
 - Spring Security habilitado
+- API stateless com JWT (`JWT_SECRET` com pelo menos 32 bytes, igual em todas as instâncias) e CORS configurável (`CORS_ALLOWED_ORIGINS`)
 - Login por CPF e senha
 - Autorização por perfis GERENTE, ALMOXARIFADO e FINANCEIRO
 - Proteção CSRF ativa em formulários e requisições modificadoras
@@ -347,7 +455,10 @@ docker compose up --build -d
 docker compose ps
 
 # Acompanhar os logs da aplicação
-docker compose logs -f app
+docker compose logs -f backend-1
+
+# Acompanhar todos os serviços (balanceador, backend e frontend)
+docker compose logs -f nginx-lb backend-1 frontend
 
 # Parar os serviços mantendo os dados
 docker compose down
@@ -365,7 +476,7 @@ Este projeto foi desenvolvido como trabalho acadêmico para a matéria de Análi
 Projeto para o Instituto Federal De Pernambuco (IFPE - Campus Paulista).
 
 
-# Desenvolvido por: Gabriel Veríssimo, Lucas Leandro e Matheus de Morais, Ronaldo Cesar e Thaynan Passos.
+# Desenvolvido por: Gabriel Veríssimo, Lucas Leandro, Matheus de Morais, Ronaldo Cesar e Thaynan Passos.
 
  Github dos desenvolvedores: GabVr, Lucas5812, Arkmetris, odlaanoR e Thaynan-Passos.
 
